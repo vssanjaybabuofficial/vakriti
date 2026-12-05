@@ -57,7 +57,13 @@ export default function App() {
     setCorrections([]); setWa([]); setNotes([]); setFirstAudio(null);
   }, [stopVoice]);
 
-  useEffect(() => { void newCase(); }, [newCase]);
+  // One case per page load (StrictMode runs mount effects twice in development).
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    void newCase();
+  }, [newCase]);
 
   // Case event stream -> console state
   useEffect(() => {
@@ -128,11 +134,26 @@ export default function App() {
     };
   }
 
-  function sendText() {
-    if (!textInput.trim() || !voice.current) return;
-    voice.current.send(JSON.stringify({ type: "text", text: textInput }));
-    setLines((l) => [...l, { speaker: "citizen", text: `⌨ ${textInput}` }]);
+  async function sendText() {
+    const text = textInput.trim();
+    if (!text || !card) return;
     setTextInput("");
+    if (voice.current?.readyState === WebSocket.OPEN) {  // live session: the voice agent hears it
+      voice.current.send(JSON.stringify({ type: "text", text }));
+      setLines((l) => [...l, { speaker: "citizen", text: `⌨ ${text}` }]);
+      return;
+    }
+    // No voice session (no mic, or Live unavailable): add the line, then extract as the voice agent would.
+    // The transcript line and the updated case card arrive over the events socket.
+    try {
+      await api(`/api/cases/${card.id}/transcript`, { method: "POST", json: { speaker: "citizen", text } });
+      const r = await api<{ instruction?: string; error?: string }>(`/api/cases/${card.id}/tool`,
+        { method: "POST", json: { name: "extract_case_entities", args: {} } });
+      const note = r.error ? `${r.error}: ${r.instruction ?? ""}` : r.instruction;
+      if (note) setNotes((n) => [...n.slice(-4), note]);
+    } catch (err) {
+      setNotes((n) => [...n.slice(-4), `Could not send: ${String(err)}`]);
+    }
   }
 
   async function resolve(h: Hitl, body: Json) {
@@ -176,7 +197,7 @@ export default function App() {
           : <button onClick={stopVoice}>■ End</button>}
         <button onClick={newCase}>New case</button>
         <input placeholder="Type for the citizen (fallback)…" value={textInput}
-          onChange={(e) => setTextInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && sendText()} />
+          onChange={(e) => setTextInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") void sendText(); }} />
         <button onClick={() => api("/api/tracking/skip?days=7", { method: "POST" })}>⏩ Skip ahead 7 days</button>
       </div>
 
