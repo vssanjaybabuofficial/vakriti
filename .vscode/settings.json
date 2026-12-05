@@ -3,19 +3,19 @@
   "material-icon-theme.folders.associations": {
     // Top level
     "Docs": "docs",
-    "backend": "server",
-    "console": "console",
+    "Backend": "server",
+    "Frontend": "client",
     "evals": "benchmark",
     "infra": "container",
     "portal-mock": "mock",
 
-    // backend/
+    // Backend/
     "app": "app",
     "src": "src",
     "vakriti_backend": "python",
     "tests": "test",
 
-    // backend/app/
+    // Backend/app/
     "agents": "robot",
     "channels": "messages",
     "docs": "docs",
@@ -28,10 +28,13 @@
     "telemetry": "log",
     "voice": "audio",
 
-    // console/
+    // Frontend/
     "dist": "dist",
     "public": "public",
     "assets": "resource",
+
+    // Docs/
+    "images": "images",
 
     // evals/
     "audio": "audio",

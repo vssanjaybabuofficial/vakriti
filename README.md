@@ -1,114 +1,161 @@
-# Vakriti — Speak it. File it. Track it.
+<div align="center">
 
-**A Gemini Live voice agent that turns a code-mixed conversation at a CSC / e-Sevai counter into a submitted, tracked government welfare application.**
+# 🎙️ Vakriti
 
-Vakriti lets a Common Service Centre (CSC) operator file a citizen's welfare claim just by talking, in Tamil, Hindi, English or code-mixed Tanglish / Hinglish. It checks eligibility, verifies documents, reads the form back for a spoken "yes", submits it, speaks the application reference number (ARN), and then keeps tracking the claim until it is paid.
+### Speak it. File it. Track it.
 
-> Built for **Build with Google Gemini** (YourStory × Google Cloud × H2S) · Team **Solarite** · Prototype stage
-> Problem statement: *Voice-Driven Agentic Workflow Automation*
-> Idea submission deck: [`Docs/VakritiGoogleIdeaSubmission.pdf`](Docs/VakritiGoogleIdeaSubmission.pdf)
+**A Gemini Live voice agent that turns a code-mixed conversation at a CSC / e-Sevai counter<br/>into a submitted, tracked government welfare application.**
+
+<p>
+  <img alt="Gemini Live API" src="https://img.shields.io/badge/Gemini_Live_API-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white"/>
+  <img alt="Vertex AI" src="https://img.shields.io/badge/Vertex_AI-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white"/>
+  <img alt="ADK" src="https://img.shields.io/badge/Agent_Development_Kit-34A853?style=for-the-badge&logo=google&logoColor=white"/>
+  <img alt="Cloud Run" src="https://img.shields.io/badge/Cloud_Run-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white"/>
+</p>
+<p>
+  <img alt="Python" src="https://img.shields.io/badge/Python_3.12-3776AB?style=flat-square&logo=python&logoColor=white"/>
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white"/>
+  <img alt="React" src="https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=61DAFB"/>
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white"/>
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white"/>
+  <img alt="Playwright" src="https://img.shields.io/badge/Playwright-2EAD33?style=flat-square&logo=playwright&logoColor=white"/>
+  <img alt="Tests" src="https://img.shields.io/badge/tests-32_passing-success?style=flat-square"/>
+</p>
+
+**Build with Google Gemini** · YourStory × Google Cloud × H2S · Team **Solarite** · Prototype<br/>
+Problem statement: *Voice-Driven Agentic Workflow Automation*
+
+[🛠️ Setup](Docs/SETUP.md) · [🧪 Evals](Docs/EVALS.md) · [☁️ Deploy](Docs/DEPLOY.md) · [🖥️ Frontend](Frontend/README.md) · [⚙️ Backend](Backend/README.md)
+
+</div>
 
 ---
 
-## Contents
+## 💡 Brief about the idea
 
-- [The problem](#the-problem)
-- [What Vakriti does](#what-vakriti-does)
-- [How it works](#how-it-works)
-- [Architecture](#architecture)
-- [What is real and what is mocked](#what-is-real-and-what-is-mocked)
-- [Repository layout](#repository-layout)
-- [Getting started](#getting-started)
-- [Tests and evals](#tests-and-evals)
-- [Deploy to Google Cloud](#deploy-to-google-cloud)
-- [Prototype limits](#prototype-limits)
-- [Roadmap](#roadmap)
+Vakriti lets a **Common Service Centre (CSC) operator file a citizen's welfare claim just by talking**, in Tamil, Hindi, English or code-mixed Tanglish / Hinglish. It checks eligibility, verifies documents, reads the form back for a spoken "yes", submits it, speaks the application reference number (ARN), and then keeps tracking the claim until it is paid.
 
----
+<table>
+  <tr>
+    <td align="center" width="25%"><h2>⏱️ ~8 min</h2>per application,<br/>down from 30–45 min</td>
+    <td align="center" width="25%"><h2>📈 25 a day</h2>applications per operator,<br/>up from ~5</td>
+    <td align="center" width="25%"><h2>🤖 ~85%</h2>of workflow steps<br/>automated</td>
+    <td align="center" width="25%"><h2>💰 ~60%</h2>gross margin:<br/>₹11 cost vs ₹30 price</td>
+  </tr>
+</table>
+<sub>Targets from our unit model; to be validated in a pilot.</sub>
 
-## The problem
+| | |
+|---|---|
+| 👥 **The user** | 5 lakh+ CSC / e-Sevai operators who file PM-JAY, CMCHIS, crop-insurance and pension claims for citizens |
+| 😓 **The pain** | 30–45 min per applicant: manual eligibility checks, retyping into English forms, resizing documents, re-checking portals for weeks |
+| ✅ **What Vakriti does** | Listens on a live Gemini Live call, checks eligibility, verifies documents, reads the form back for a spoken "yes", submits and speaks the ARN |
+| 🔁 **It keeps going** | Tracks every application, chases queries over WhatsApp and drafts grievances when an SLA is breached |
+| 🧑‍💼 **Humans stay in control** | OTP, affidavits, ambiguous cases and escalations always go to the operator |
 
-India's 5 lakh+ CSC / e-Sevai operators file PM-JAY, CMCHIS, crop-insurance and pension claims on behalf of citizens. Each application takes **30–45 minutes**: manual eligibility checks, translating and retyping into English forms, resizing documents to portal limits, and re-checking portals for weeks. Errors surface months later as rejections, and filed cases are rarely followed up.
-
-Heard at the counter (Tanglish):
-
+> 🗣️ **Heard at the counter (Tanglish)**
 > *"En appa-ku pona vaaram heart operation nadanthuchu. Ration card insurance-la claim panna mudiyuma?"*
-> My father had heart surgery last week. Can we claim it under our ration-card insurance?
+> My father had heart surgery last week. Can we claim it under our ration-card insurance? → **Vakriti files the CMCHIS claim and replies with the ARN.**
 
-Vakriti hears that, files the CMCHIS claim, and replies with the ARN.
+---
 
-## What Vakriti does
+## 🏆 How Vakriti is different
 
-| | Scheme chatbots / helplines | Manual CSC process | **Vakriti** |
+| | 💬 Scheme chatbots / helplines | 📝 Manual CSC process today | 🎙️ **Vakriti** |
 |---|---|---|---|
-| Outcome | Tells you a scheme name | Operator types every form | **Files the application and speaks back the ARN** |
-| Language | Mostly English or menus | Operator translates in their head | **Native voice in Tamil, Hindi, Tanglish, Hinglish** |
-| Documents | Not handled | Resized and renamed by hand | **Vision check, cross-document name match, auto-PDF < 200 KB** |
-| Errors | Not caught | Found months later as rejections | **Caught before submission by read-back and rule checks** |
-| After filing | Nothing | Rarely followed up | **Tracked every 5–7 days; queries and grievances handled** |
-| Safety | n/a | Depends on the operator | **Deterministic rules decide; humans approve OTP, affidavit, escalation** |
+| **Outcome** | Tells you a scheme name | Operator types every form | ✅ **Files the application and speaks back the ARN** |
+| **Language** | Mostly English or menu-driven | Operator translates in their head | ✅ **Native voice in Tamil, Hindi, Tanglish, Hinglish** |
+| **Documents** | Not handled | Resized and renamed by hand | ✅ **Vision check, cross-document name match, auto-PDF < 200 KB** |
+| **Errors** | Not caught | Found months later as rejections | ✅ **Caught before submission by read-back and rule checks** |
+| **After filing** | Nothing | Rarely followed up | ✅ **Tracked every 5–7 days; queries and grievances handled** |
+| **Safety** | Not applicable | Depends on the operator | ✅ **Deterministic rules decide; humans approve OTP, affidavit, escalation** |
 
-**Key features**
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>1️⃣ Voice to a completed transaction</h3>
+      Not a chatbot that informs. One spoken conversation ends with a filed claim, an ARN and a WhatsApp receipt.<br/><br/>
+      <sub><i>In the demo: Tanglish request to ARN in about 4 minutes</i></sub>
+    </td>
+    <td width="33%" valign="top">
+      <h3>2️⃣ A domain layer Gemini alone lacks</h3>
+      Versioned state rule engines, per-state portal adapters and document formats, tuned for CSC counters.<br/><br/>
+      <sub><i>In the demo: CMCHIS rule cited, portal filled automatically</i></sub>
+    </td>
+    <td width="33%" valign="top">
+      <h3>3️⃣ Safe by design</h3>
+      Deterministic eligibility, spoken read-back, a 15-second undo, an append-only audit log and DPDP-ready consent.<br/><br/>
+      <sub><i>In the demo: amount corrected by voice before submission</i></sub>
+    </td>
+  </tr>
+</table>
 
-- **Real-time voice with barge-in.** Gemini Live native audio-to-audio. The agent stops talking the moment the user cuts in.
-- **Speaks the way people speak.** Code-mixed speech and local names: *"Murugan… illa, Murugesan"* corrects the case live.
-- **Eligibility rule engine.** Versioned state rules (CMCHIS, PM-JAY) decide pass or fail and cite rule IDs. Gemini explains the decision and lists the missing documents.
-- **Document vision and formatting.** Spots blur, cut-off seals and name mismatches, then turns phone photos into named PDFs under portal size limits.
-- **Spoken read-back and undo.** Key fields are read back before any write (*"Sari-aa?"*), followed by a 15-second undo window and a hash-chained audit log.
-- **Portal execution.** A browser agent fills the multi-step state portal, uploads files, pauses for the Aadhaar OTP and speaks the ARN.
-- **Human-in-the-loop for exceptions.** Low confidence, duplicates, out-of-policy cases, affidavits and escalations go to the operator, with the field highlighted.
-- **Tracking and grievance loop.** Checks status every 5–7 days, chases queries over WhatsApp, and drafts CPGRAMS escalations when an SLA is breached.
+---
 
-## How it works
+## ✨ Features
 
-```
-1. Speak ─▶ 2. Understand ─▶ 3. Check eligibility ─▶ 4. Collect documents ─▶ 5. Read back ─▶ 6. Submit ─▶ 7. Track
-   Tamil at    Gemini Live       Rule engine picks       Camera / WhatsApp       "Sari-aa?"       Portal agent    Status every
-   the counter extracts and     scheme, lists           photo, vision check,    + 15 s undo      files; ARN      5–7 days until
-   or on IVR   confirms fields  missing documents       PDF < 200 KB                             spoken back     money is paid
-                  │                   │                      │                     │                │               │
-                  ▼                   ▼                      ▼                     ▼                ▼               ▼
-            Low confidence      Out-of-policy or       Name mismatch:        Spoken correction:  Aadhaar OTP:   Query or SLA
-            → after 2 misses,   duplicate → explain,   affidavit drafted,    only the changed    citizen reads  breach → WhatsApp
-            operator types      operator picks         operator approves     field re-read       it aloud       follow-up, grievance
-```
+<table>
+  <tr>
+    <td width="25%" valign="top"><h3>🎙️ Real-time voice with barge-in</h3>Gemini Live native audio-to-audio, under 1 s to first audio. The agent stops talking the moment the user cuts in.<br/><br/><code>Gemini Live API</code></td>
+    <td width="25%" valign="top"><h3>🗣️ Speaks the way people speak</h3>Tamil, Hindi, English and code-mixed speech, with local names. <i>"Murugan… illa, Murugesan"</i> updates the case live.<br/><br/><code>Gemini Live API, multilingual</code></td>
+    <td width="25%" valign="top"><h3>⚖️ Eligibility rule engine</h3>Versioned state rules (PM-JAY, CMCHIS) decide pass or fail and cite rule IDs. Gemini explains the decision and lists the missing documents.<br/><br/><code>Gemini Pro + Vertex AI Search</code></td>
+    <td width="25%" valign="top"><h3>📄 Document vision and formatting</h3>Spots blur, cut-off seals and name mismatches, then turns phone photos into named PDFs under portal size limits.<br/><br/><code>Gemini Flash vision</code></td>
+  </tr>
+  <tr>
+    <td width="25%" valign="top"><h3>🛡️ Spoken read-back and undo</h3>Key fields are read back before any write: <i>"Sari-aa?"</i> to confirm, then a 15-second undo window and a hash-chained audit log.<br/><br/><code>Guardian agent + audit log</code></td>
+    <td width="25%" valign="top"><h3>🌐 Portal execution</h3>A browser agent fills multi-step state portals, uploads files, pauses for the Aadhaar OTP and speaks the ARN.<br/><br/><code>Gemini vision + Playwright</code></td>
+    <td width="25%" valign="top"><h3>🧑‍💼 Human-in-the-loop for exceptions</h3>Low confidence, duplicates, out-of-policy cases, affidavits and escalations go to the operator, with the field highlighted.<br/><br/><code>Case Supervisor + console</code></td>
+    <td width="25%" valign="top"><h3>📡 Tracking and grievance loop</h3>Checks status every 5–7 days, chases queries on WhatsApp or by voice call, and drafts CPGRAMS escalations on SLA breach.<br/><br/><code>Cloud Scheduler + Gemini Flash</code></td>
+  </tr>
+</table>
 
-The top row is automated by Gemini agents (about 8 minutes end to end). The bottom row is where the agent stops, asks again, or hands the step to the operator.
+---
 
-Every agent runs Gemini inside a **harness loop**: *perceive → plan → act (JSON-schema function call) → observe → verify*. A failed verify retries up to 3 times (L1), escalates to the Case Supervisor to re-plan (L2), or asks a human (L3). Nothing reaches a system of record without passing through the **Guardian** safety gate.
+## 🔄 Process flow: from a spoken request to a filed, tracked application
 
-## Architecture
+<p align="center"><img src="Docs/images/process-flow.png" alt="Process flow: Speak → Understand → Check eligibility → Collect documents → Read back → Submit → Track, with exception checkpoints" width="100%"/></p>
+
+| 1️⃣ Speak | 2️⃣ Understand | 3️⃣ Check eligibility | 4️⃣ Collect documents | 5️⃣ Read back | 6️⃣ Submit | 7️⃣ Track |
+|---|---|---|---|---|---|---|
+| Tamil at the counter or on an IVR call | Gemini Live extracts and confirms names and numbers by voice | Rule engine picks the scheme, lists missing documents | Camera / WhatsApp photo, vision check, PDF < 200 KB | *"Sari-aa?"* + 15 s undo | Portal agent files it; ARN spoken + WhatsApp receipt | Status every 5–7 days until the money is paid |
+| | 🔴 Low confidence → operator types after 2 misses | 🔴 Out-of-policy / duplicate → operator picks | 🔴 Name mismatch → affidavit, operator approves | 🔴 Spoken correction → only changed field re-read | 🔴 Aadhaar OTP → citizen reads it aloud | 🔴 Query / SLA breach → grievance draft approved |
+
+---
+
+## 🏗️ Architecture
+
+<p align="center"><img src="Docs/images/architecture.png" alt="Architecture: channels, Gemini Live voice gateway, ADK agent mesh with Guardian safety gate, tools and systems, harness and ops plane" width="100%"/></p>
 
 ```mermaid
 flowchart LR
-    subgraph Channels
-        OC[Operator Console<br/>React]
-        IVR[IVR voice call<br/>Twilio / Exotel]
-        WA[WhatsApp<br/>documents in, receipts out]
+    subgraph CH["📱 Channels"]
+        OC["🖥️ Operator Console<br/>React · counter mic"]
+        IVR["📞 IVR voice call<br/>Twilio / Exotel"]
+        WA["💬 WhatsApp<br/>docs in · receipts out"]
     end
 
-    subgraph Voice["Real-time voice"]
-        GL[Gemini Live API<br/>native audio, barge-in]
-        GW[Voice gateway<br/>FastAPI on Cloud Run<br/>WebSocket + VAD]
+    subgraph VO["🎙️ Real-time voice"]
+        GW["🚪 Voice gateway<br/>FastAPI · Cloud Run<br/>WebSocket + VAD"]
+        GL["✨ Gemini Live API<br/>native audio · barge-in"]
     end
 
-    subgraph Mesh["Agent mesh · ADK · Vertex AI Agent Engine"]
-        VC[Voice Concierge]
-        CS[Case Supervisor<br/>Gemini Pro, state machine]
-        IN[Intake<br/>Gemini Flash]
-        EL[Eligibility<br/>rules + RAG]
-        DO[Documents<br/>Gemini vision]
-        PO[Portal<br/>Playwright]
-        TR[Tracking<br/>SLA timer]
-        GU{{Guardian<br/>policy check · read-back · 15 s undo · audit log}}
+    subgraph MESH["🤖 Agent mesh · ADK · Vertex AI Agent Engine · A2A"]
+        VC["🗣️ Voice Concierge"]
+        CS["🧠 Case Supervisor<br/>Gemini Pro · state machine"]
+        IN["📝 Intake<br/>Gemini Flash"]
+        EL["⚖️ Eligibility<br/>rules + RAG"]
+        DO["📄 Documents<br/>Gemini vision"]
+        PO["🌐 Portal<br/>Playwright"]
+        TR["📡 Tracking<br/>SLA timer"]
+        GU{{"🛡️ Guardian<br/>policy · read-back · 15 s undo · audit"}}
     end
 
-    subgraph Systems["Tools and systems"]
-        RULES[(Scheme rules<br/>YAML + Vertex AI Search)]
-        DB[(Case DB + audit log<br/>Cloud SQL)]
-        VAULT[(Document vault<br/>Cloud Storage, CMEK)]
-        PORTAL[State portal<br/>mocked]
-        SCHED[Cloud Scheduler<br/>+ Pub/Sub]
+    subgraph SYS["🧰 Tools and systems"]
+        RULES[("📚 Scheme rules<br/>YAML + Vertex AI Search")]
+        DB[("🗄️ Case DB + audit log<br/>Cloud SQL")]
+        VAULT[("🔐 Document vault<br/>Cloud Storage · CMEK")]
+        PORTAL["🏛️ State portal<br/>mocked"]
+        SCHED["⏰ Cloud Scheduler<br/>+ Pub/Sub"]
     end
 
     OC <--> GW
@@ -122,47 +169,69 @@ flowchart LR
     GU --> DB & VAULT & PORTAL
     EL --> RULES
     TR --> SCHED
-    GU -. OTP, affidavit, escalation approvals .-> OC
+    GU -. "🧑‍💼 OTP · affidavit · escalation" .-> OC
 ```
 
-**Ops plane.** Every agent step is traced to Cloud Trace and Cloud Logging. Secret Manager and Cloud KMS hold secrets and keys. Aadhaar numbers and OTPs are masked before anything is logged or stored, and a DPDP consent timestamp is recorded. Golden cases and regression evals run in BigQuery.
+**🔭 Harness and ops plane.** Every agent is wrapped with shared case memory, tool schemas, retry budgets, per-step tracing and evals.
 
-### Agents
+| 📊 Cloud Trace + Logging | 🔒 Secret Manager, KMS, DLP | 🔍 BigQuery eval store | 📈 Looker dashboard |
+|---|---|---|---|
+| every agent step traced | Aadhaar masking, DPDP consent | golden cases, regression evals | latency, automation %, HITL rate |
+
+### 🔁 How each agent works
+
+Every agent runs Gemini inside a **harness loop**: *perceive → plan → act (JSON-schema function call) → observe → verify*. A failed verify retries up to 3 times (**L1**), escalates to the Case Supervisor to re-plan (**L2**), or asks a human (**L3**). Nothing reaches a system of record without passing through the **Guardian**.
+
+<p align="center"><img src="Docs/images/agent-harness.png" alt="Agent harness loop and per-agent Gemini capability, harness check and human trigger" width="100%"/></p>
 
 | Agent | Gemini capability | Harness check | Human trigger |
 |---|---|---|---|
-| Voice Concierge | Gemini Live API, native audio | Entity read-back; ask again on low confidence | Two misses → operator types |
-| Case Supervisor | Gemini Pro, ADK, A2A | Goal-state check, then re-plan (L2) | Ambiguous scheme choice |
-| Intake | Gemini Flash, function calling | JSON-schema validation | — |
-| Eligibility | Gemini Pro + Vertex AI Search | Must cite rule IDs; the rule engine decides | Out-of-policy override |
-| Documents | Gemini Flash vision | Blur and seal check, cross-document name match | Approve affidavit |
-| Portal Executor | Gemini vision + Playwright | Screenshot, DOM verify, self-healing selectors | Aadhaar OTP |
-| Tracking | Gemini Flash, Cloud Scheduler | Status diff, SLA timer | Approve escalation |
-| Guardian | Rule engine + Gemini critic | Policy check, read-back, 15 s undo | Final "Sari-aa?" |
+| 🗣️ Voice Concierge | Gemini Live API, native audio | Entity read-back; ask again on low confidence | Two misses → operator types |
+| 🧠 Case Supervisor | Gemini Pro, ADK, A2A | Goal-state check, then re-plan (L2) | Ambiguous scheme choice |
+| 📝 Intake | Gemini Flash, function calling | JSON-schema validation | — |
+| ⚖️ Eligibility | Gemini Pro + Vertex AI Search | Must cite rule IDs; the rule engine decides | Out-of-policy override |
+| 📄 Documents | Gemini Flash vision | Blur and seal check, cross-document name match | Approve affidavit |
+| 🌐 Portal Executor | Gemini vision + Playwright | Screenshot, DOM verify, self-healing selectors | Aadhaar OTP |
+| 📡 Tracking | Gemini Flash, Cloud Scheduler | Status diff, SLA timer | Approve escalation |
+| 🛡️ Guardian | Rule engine + Gemini critic | Policy check, read-back, 15 s undo | Final *"Sari-aa?"* |
 
-Gemini handles conversation and reasoning. Deterministic rules and verified documents decide what gets submitted.
+> Gemini handles conversation and reasoning. **Deterministic rules and verified documents decide what gets submitted.**
 
-### Tech stack
+---
 
-| Area | Technologies |
+## 🖥️ Operator Console
+
+<p align="center"><img src="Docs/images/operator-console.png" alt="Operator Console wireframe: live transcript, agent action timeline, case card and KPIs" width="100%"/></p>
+
+---
+
+## 🧱 Tech stack
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=gcp,python,fastapi,react,ts,vite,nodejs,docker,sqlite,postgres&perline=10" alt="Tech icons"/>
+</p>
+
+| | Area | Technologies |
+|---|---|---|
+| 🎙️ | **Voice and AI** | Gemini Live API (native audio), Gemini Pro (planning, eligibility), Gemini Flash (extraction, vision / OCR) |
+| 🤖 | **Agents** | Agent Development Kit (ADK), Vertex AI Agent Engine, A2A, Gemini Enterprise |
+| ⚙️ | **Backend** | Python 3.12, FastAPI, WebSockets, SQLAlchemy (SQLite locally, Cloud SQL in GCP), Playwright, `uv` |
+| 🖥️ | **Front end** | React 19, TypeScript, Vite, Web Audio (PCM worklet) |
+| 📚 | **Knowledge and data** | Vertex AI Search, Cloud SQL, Cloud Storage + CMEK, BigQuery |
+| ☁️ | **Runtime** | Cloud Run, Cloud Run Jobs, Cloud Scheduler, Pub/Sub, Cloud Build |
+| 🔌 | **Integrations** | WhatsApp Business (Meta Cloud API), Twilio / Exotel IVR media streams, CPGRAMS (grievance drafts) |
+| 🔒 | **Security** | Secret Manager, Cloud KMS, Sensitive Data Protection, IAM, DPDP consent |
+
+---
+
+## 🎭 What is real and what is mocked
+
+| ✅ Real in the prototype | 🧪 Mocked or simulated |
 |---|---|
-| Voice and AI | Gemini Live API (native audio), Gemini Pro (planning, eligibility), Gemini Flash (extraction, vision / OCR) |
-| Agents | Agent Development Kit (ADK), Vertex AI Agent Engine, A2A, Gemini Enterprise |
-| Backend | Python 3.12, FastAPI, WebSockets, SQLAlchemy (SQLite locally, Cloud SQL in GCP), Playwright, `uv` |
-| Front end | React 19, TypeScript, Vite, Web Audio (PCM worklet) |
-| Data | Vertex AI Search, Cloud SQL, Cloud Storage + CMEK, BigQuery |
-| Runtime | Cloud Run, Cloud Run Jobs, Cloud Scheduler, Pub/Sub, Cloud Build |
-| Integrations | WhatsApp Business (Meta Cloud API), Twilio / Exotel IVR media streams, CPGRAMS (grievance drafts) |
-| Security | Secret Manager, Cloud KMS, Sensitive Data Protection, IAM, DPDP consent |
-
-## What is real and what is mocked
-
-| Real in the prototype | Mocked or simulated |
-|---|---|
-| Gemini Live native-audio voice with barge-in, transcripts and tool calling | State portal: `portal-mock/`, a realistic multi-step portal with chaos injection |
+| Gemini Live native-audio voice with barge-in, transcripts and tool calling | State portal: `Backend/portal-mock/`, a realistic multi-step portal with chaos injection |
 | Deterministic, versioned CMCHIS / PM-JAY rule engine that cites rule IDs | Aadhaar OTP: produced by the mock portal, but **typed by the operator for real** |
-| Gemini Flash vision document checks, name cross-match across documents, affidavit drafting, PDFs under 200 KB | 7-day tracking clock ("Skip ahead 7 days") |
-| Guardian: policy check → spoken read-back → 15 s undo window → hash-chained audit log | WhatsApp: real Meta Cloud API if configured, otherwise a simulated pane in the console |
+| Gemini Flash vision document checks, name cross-match, affidavit drafting, PDFs under 200 KB | 7-day tracking clock ("Skip ahead 7 days") |
+| Guardian: policy check → spoken read-back → 15 s undo → hash-chained audit log | WhatsApp: real Meta Cloud API if configured, otherwise a simulated pane in the console |
 | Playwright portal agent: retries, restarts, self-healing selectors, OTP hand-off to a human | |
 | Human checkpoints: OTP, affidavit, field entry after 2 ASR misses, scheme choice, escalation | |
 | Tracking agent, WhatsApp follow-ups, CPGRAMS grievance drafts | |
@@ -170,152 +239,56 @@ Gemini handles conversation and reasoning. Deterministic rules and verified docu
 | IVR bridge (Twilio / Exotel media streams → the same Live session) | |
 | Aadhaar / OTP masking before anything is logged or stored; DPDP consent timestamp | |
 
-> `portal-mock/` is **not** a real government site. Real state portals are never automated in this prototype.
+> ⚠️ `portal-mock` is **not** a real government site. Real state portals are never automated in this prototype.
 
-## Repository layout
+---
+
+## 📂 Repository layout
 
 ```
-backend/              FastAPI voice gateway + Case Supervisor + agents (Cloud Run)
-  app/voice/            Gemini Live bridge, prompts, tool declarations
-  app/agents/           supervisor (state machine), intake, eligibility, documents, portal, tracking, adk_app (ADK mesh)
-  app/rules/            versioned YAML scheme rules (cmchis_tn_v1, pmjay_v1) + deterministic engine
-  app/guardian/         read-back, undo window, policy checks
-  app/harness/          act → verify loop with L1 retry, L2 escalate, L3 human
-  app/docs/             name matching, PDF builder, document vault
-  app/channels/         WhatsApp, IVR
-  app/security/         Aadhaar / OTP masking
-  app/store/            case and audit-log models
-  app/telemetry/        per-stage latency, Cloud Trace export
-  tests/                32 tests, including the full offline case flow and portal chaos
-console/              React operator console: live transcript, agent timeline, case card, HITL, undo, KPIs
-portal-mock/          Mock TN CMCHIS portal with chaos modes
-evals/                golden utterances, TTS synth, noise mixing, voice eval, portal chaos eval
-infra/                Dockerfiles, Cloud Build, GCP bootstrap + deploy scripts, Agent Engine deploy
-Docs/                 Idea submission deck
+📦 BuildWithGemini
+├── 🖥️ Frontend/         React operator console: live transcript, agent timeline, case card, HITL, undo, KPIs
+├── ⚙️ Backend/          FastAPI voice gateway + Case Supervisor + agents
+│   ├── 🧠 app/            voice · agents · rules · guardian · harness · docs · channels · security · store · telemetry
+│   ├── ✅ tests/          32 tests, incl. the full offline case flow and portal chaos
+│   ├── 🧪 evals/          golden utterances, TTS synth, noise mixing, voice eval, portal chaos eval
+│   ├── ☁️ infra/          Dockerfiles, Cloud Build, GCP bootstrap + deploy, Agent Engine deploy
+│   └── 🏛️ portal-mock/    mock TN CMCHIS portal with chaos modes
+├── 📚 Docs/             setup, evals and deploy guides, deck images
+└── 📄 README.md
 ```
 
-## Getting started
+---
 
-### Prerequisites
-
-- Python 3.12 and [`uv`](https://docs.astral.sh/uv/)
-- Node.js 20+ and npm
-- A Google Cloud project with Vertex AI enabled **or** a Gemini API key from Google AI Studio
-- [`gcloud`](https://cloud.google.com/sdk/docs/install) CLI (for Vertex AI and deployment)
-
-### Install and run
+## 🚀 Quick start
 
 ```bash
-# Backend
-cd backend
-uv sync
-cp .env.example .env                    # set your project, or switch to an AI Studio key
-gcloud auth application-default login   # only needed for Vertex AI
-uv run playwright install chromium
-
-# Console
-cd ../console
-npm install
-
-# Start everything: mock portal :8090, API :8080, console :5173
-cd ..
-./dev.sh                                # or: make dev
+cd Backend  && uv sync && cp .env.example .env && uv run playwright install chromium
+cd ../Frontend && npm install
+cd ../Backend  && make dev        # portal-mock :8090 · API :8080 · console :5173
 ```
 
-Open http://localhost:5173, press **Start conversation**, and speak. Upload document photos with **Counter** or **WhatsApp**.
+Open http://localhost:5173, press **Start conversation**, and speak.
 
-### Configuration
-
-All settings live in `backend/.env` (see [`backend/.env.example`](backend/.env.example)):
-
-| Variable | Purpose | Default |
-|---|---|---|
-| `VAKRITI_USE_VERTEX` | Use Vertex AI (`true`) or an AI Studio key (`false`) | `true` |
-| `VAKRITI_GCP_PROJECT` / `VAKRITI_GCP_LOCATION` | Vertex AI project and region | — / `us-central1` |
-| `GOOGLE_API_KEY` | AI Studio key when `VAKRITI_USE_VERTEX=false` | — |
-| `VAKRITI_LIVE_MODEL` | Gemini Live native-audio model | `gemini-live-2.5-flash-native-audio` |
-| `VAKRITI_PRO_MODEL` / `VAKRITI_FLASH_MODEL` | Reasoning and vision models | `gemini-2.5-pro` / `gemini-2.5-flash` |
-| `VAKRITI_DATABASE_URL` | Case database | `sqlite+aiosqlite:///./vakriti.db` |
-| `VAKRITI_PORTAL_BASE_URL` | State portal (mock) | `http://localhost:8090` |
-| `VAKRITI_DOC_VAULT_BUCKET` | GCS bucket for the document vault | local folder |
-| `VAKRITI_WHATSAPP_TOKEN` / `VAKRITI_WHATSAPP_PHONE_ID` | Meta WhatsApp Cloud API | simulated pane |
-
-Check current model IDs in the Vertex AI Model Garden before a demo.
-
-### Main endpoints
-
-| Endpoint | Purpose |
+| 📘 Guide | What's inside |
 |---|---|
-| `WS /ws/voice/{case_id}` | Browser audio ↔ Gemini Live session |
-| `WS /ws/ivr` | Twilio / Exotel media stream into the same Live session |
-| `WS /ws/events/{topic}` | Live agent timeline for the console |
-| `POST /api/cases`, `GET /api/cases/{id}` | Create and inspect cases |
-| `POST /api/cases/{id}/documents` | Upload document photos |
-| `GET /api/hitl`, `POST /api/hitl/{req_id}` | Human checkpoints (OTP, affidavit, escalation) |
-| `POST /api/proposals/{pid}/confirm \| undo \| commit` | Guardian read-back and undo window |
-| `POST /api/tracking/skip` | Demo: skip the tracking clock ahead 7 days |
-| `GET /api/metrics` | Live p50 / p95 latency per stage |
-| `GET/POST /webhooks/whatsapp` | WhatsApp Cloud API webhook |
+| [🛠️ Docs/SETUP.md](Docs/SETUP.md) | Prerequisites, install, configuration variables, API endpoints |
+| [🧪 Docs/EVALS.md](Docs/EVALS.md) | Tests, voice-in-noise and portal-chaos evals, reviewer evidence, targets |
+| [☁️ Docs/DEPLOY.md](Docs/DEPLOY.md) | GCP bootstrap, Cloud Run deploy, Agent Engine, prototype limits |
 
-## Tests and evals
+---
 
-```bash
-make test           # backend: 32 tests, including the full offline case flow and portal chaos
-make portal-eval    # 50 chaotic portal submissions (needs portal-mock on :8090)
-make voice-eval     # synth golden utterances, mix crowd noise, run the voice eval (needs Vertex credentials)
-```
+## 🗺️ Roadmap
 
-### Reviewer feedback → evidence
+- 🌏 Telugu, Kannada, Marathi and Bengali
+- 🏥 PM-JAY, PMFBY (crop insurance) and pension schemes end to end
+- 🏛️ Live state-portal adapters after a pilot (1 district, 50 CSCs, 3 months)
+- 🏢 Gemini Enterprise workspace for district officers: plain-language case queries, escalation approvals
 
-| Feedback | How we prove it | Run |
-|---|---|---|
-| Reliable Tamil and Hinglish voice in crowded-centre noise | `evals/voice_eval.py`: 14 golden utterances × clean / 20 / 10 / 5 / 0 dB SNR crowd babble, streamed in real time through the production Live config. Reports entity accuracy, fallback rate and misses. Low start-of-speech sensitivity plus a browser noise-floor VAD stop crowd chatter from triggering barge-in. | `make voice-eval` |
-| Resilient portal form-filling with a human OTP fallback | `evals/portal_chaos_eval.py`: 50 submissions with random slow pages, renamed fields, session expiry and HTTP 5xx. **Latest local run: 98% success, 2% handed to the operator, p50 5.8 s.** The OTP always comes from the operator, and a wrong OTP is asked for again. | `make portal-eval` |
-| Validated end-to-end latency | Every stage is timed (`voice.first_audio`, `tool.*`, `portal.step*`, `portal.otp_human_wait`) and exported to Cloud Trace. The console shows p50/p95 live, and the voice eval reports first-audio p50/p95 against the < 1 s target. | `/api/metrics` |
+---
 
-For the strongest evidence, put real counter recordings in `evals/audio/human/<id>.wav` and real crowd ambience in `evals/noise/`.
-
-### Targets
-
-These come from our unit model and are to be validated in a pilot.
-
-| Metric | Manual today | With Vakriti |
-|---|---|---|
-| Operator time per application | 30–45 min | ~8 min |
-| Applications per operator per day | ~5 | ~25 |
-| Workflow steps automated | 0% | ~85% |
-| Document / format rejections | High, found late | Caught before submission |
-| Cases followed up | Rarely | 100% tracked |
-| First audio latency | — | < 1 s |
-
-Estimated running cost is about **₹11 per completed workflow** against a ₹30 price, a gross margin of about 60%.
-
-## Deploy to Google Cloud
-
-```bash
-brew install --cask google-cloud-sdk && gcloud auth login
-PROJECT_ID=vakriti-proto BILLING_ACCOUNT=XXXXXX-XXXXXX-XXXXXX ./infra/bootstrap.sh
-PROJECT_ID=vakriti-proto ./infra/deploy.sh
-cd backend && uv run python ../infra/agent_engine_deploy.py --project vakriti-proto --bucket gs://vakriti-proto-doc-vault
-```
-
-`bootstrap.sh` enables the APIs and creates the service account, the CMEK document vault, Cloud SQL, the secrets, BigQuery, the Pub/Sub topic and the budget alerts. `deploy.sh` builds the images, deploys the mock portal and the voice gateway (which also serves the console) to Cloud Run, and wires the tracking scheduler.
-
-## Prototype limits
-
-These are deliberate choices for the prototype:
-
-- **Single instance.** The backend runs as one Cloud Run instance (`max-instances=1`) because live sessions, human checkpoints and undo timers live in memory. To scale out, move the event bus and checkpoints to Pub/Sub and Memorystore.
-- **Illustrative rules.** Scheme thresholds and package rates in `backend/app/rules/schemes/*.yaml` must be checked against the current Government Orders before any pilot.
-- **No real portals.** Real state portals are never automated in the prototype. The `PortalAdapter` interface is where live adapters plug in after a pilot agreement.
-
-## Roadmap
-
-- Telugu, Kannada, Marathi and Bengali
-- PM-JAY, PMFBY (crop insurance) and pension schemes end to end
-- Live state-portal adapters after a pilot (1 district, 50 CSCs, 3 months)
-- Gemini Enterprise workspace for district officers: plain-language case queries, escalation approvals
-
-## Team
+<div align="center">
 
 **Team Solarite** · Team lead: Sanjay Babu V S
+
+</div>
