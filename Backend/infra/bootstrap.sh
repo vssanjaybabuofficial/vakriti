@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One-time Google Cloud setup for the Vakriti prototype. Idempotent where possible.
 # Prereqs: gcloud installed (brew install --cask google-cloud-sdk), coupon redeemed on a billing account.
-# Usage: PROJECT_ID=vakriti-proto BILLING_ACCOUNT=XXXXXX-XXXXXX-XXXXXX ./infra/bootstrap.sh
+# Usage: PROJECT_ID=vakriti-proto BILLING_ACCOUNT=XXXXXX-XXXXXX-XXXXXX ./Backend/infra/bootstrap.sh
 set -euo pipefail
 : "${PROJECT_ID:?set PROJECT_ID}"
 : "${BILLING_ACCOUNT:?set BILLING_ACCOUNT (gcloud billing accounts list)}"
@@ -78,5 +78,5 @@ cat <<MSG
 Bootstrap done.
   PROJECT_ID=$PROJECT_ID  REGION=$REGION  AI_REGION=$AI_REGION
   Bucket gs://$BUCKET (CMEK)   Cloud SQL $DB_INSTANCE   Secrets: db-url, whatsapp-*
-Next: ./infra/deploy.sh
+Next: ./Backend/infra/deploy.sh
 MSG

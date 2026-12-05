@@ -5,9 +5,9 @@ configured exactly like production, then measures:
   - entity accuracy: intake extraction from the Live input transcription vs. golden `expect`
   - fallback rate: expected entities missing / below confidence threshold (-> ask again / operator types)
   - latency: end of citizen speech -> first audio byte from Vakriti; extraction time
-Writes evals/results/voice_eval.json and evals/report.md; optionally streams rows to BigQuery (--bq).
+Writes Backend/evals/results/voice_eval.json and Backend/evals/report.md; optionally streams rows to BigQuery (--bq).
 
-cd backend && uv run python ../evals/voice_eval.py --conditions clean snr20 snr10 snr5 snr0
+cd Backend && uv run python evals/voice_eval.py --conditions clean snr20 snr10 snr5 snr0
 """
 from __future__ import annotations
 

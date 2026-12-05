@@ -1,8 +1,8 @@
 steps:
   - name: gcr.io/cloud-builders/docker
-    args: ["build", "-f", "infra/backend.Dockerfile", "-t", "${_REPO}/backend:${_TAG}", "."]
+    args: ["build", "-f", "Backend/infra/backend.Dockerfile", "-t", "${_REPO}/backend:${_TAG}", "."]
   - name: gcr.io/cloud-builders/docker
-    args: ["build", "-f", "infra/portal.Dockerfile", "-t", "${_REPO}/portal-mock:${_TAG}", "."]
+    args: ["build", "-f", "Backend/infra/portal.Dockerfile", "-t", "${_REPO}/portal-mock:${_TAG}", "."]
 images:
   - "${_REPO}/backend:${_TAG}"
   - "${_REPO}/portal-mock:${_TAG}"

@@ -11,7 +11,7 @@ REPO="${REGION}-docker.pkg.dev/${PROJECT_ID}/vakriti"
 TAG="$(date +%Y%m%d-%H%M%S)"
 cd "$(dirname "$0")/.."
 
-gcloud builds submit --config infra/cloudbuild.yaml --substitutions="_REPO=${REPO},_TAG=${TAG}" .
+gcloud builds submit --config Backend/infra/cloudbuild.yaml --substitutions="_REPO=${REPO},_TAG=${TAG}" .
 
 gcloud run deploy vakriti-portal-mock --image="${REPO}/portal-mock:${TAG}" --region="$REGION" \
   --allow-unauthenticated --max-instances=1 --memory=512Mi

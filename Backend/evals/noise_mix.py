@@ -1,8 +1,8 @@
 """Mix golden utterances with crowd noise at several SNRs.
 
-Noise: any WAVs in evals/noise/ (e.g. real CSC-centre recordings, CC0 crowd/market ambience); otherwise a
+Noise: any WAVs in Backend/evals/noise/ (e.g. real CSC-centre recordings, CC0 crowd/market ambience); otherwise a
 synthetic babble is generated from the other utterances.
-cd backend && uv run python ../evals/noise_mix.py --snr 20 10 5 0
+cd Backend && uv run python evals/noise_mix.py --snr 20 10 5 0
 """
 from __future__ import annotations
 
@@ -30,12 +30,12 @@ def main(snrs: list[float], seed: int) -> None:
     clips = {p.stem: read_wav(p) for p in sorted((ROOT / "audio/synth").glob("*.wav"))}
     clips |= {p.stem: read_wav(p) for p in sorted((ROOT / "audio/human").glob("*.wav"))}
     if not clips:
-        sys.exit("no audio: run synth.py or add recordings to evals/audio/human/")
+        sys.exit("no audio: run synth.py or add recordings to Backend/evals/audio/human/")
     noises = [read_wav(p) for p in sorted((ROOT / "noise").glob("*.wav"))]
     if not noises:
         noises = [synth_babble(list(clips.values()), 60, rng)]
         write_wav(ROOT / "noise/_synthetic_babble.wav", noises[0])
-        print("using synthetic babble (add real crowd recordings to evals/noise/ for a stronger test)")
+        print("using synthetic babble (add real crowd recordings to Backend/evals/noise/ for a stronger test)")
     for uid, speech in clips.items():
         padded = np.concatenate([np.zeros(8000, np.float32), speech, np.zeros(16000, np.float32)])
         write_wav(ROOT / f"audio/mixed/clean/{uid}.wav", padded)

@@ -1,6 +1,6 @@
 """Reviewer item 2: portal resilience. Runs N submissions against the mock portal with random chaos.
 
-Usage (portal-mock running on :8090):  cd backend && uv run python ../evals/portal_chaos_eval.py --runs 50
+Usage (portal-mock running on :8090):  cd Backend && uv run python evals/portal_chaos_eval.py --runs 50
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from types import SimpleNamespace
 
 import httpx
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.agents.portal import CmchisPortalAgent, PortalGaveUp
 from app.docs.vault import Vault
 

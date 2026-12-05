@@ -349,7 +349,7 @@ async def ws_ivr(ws: WebSocket) -> None:
 
 
 # ---------------------------------------------------------------- console static build
-_console = Path(__file__).resolve().parents[2] / "console" / "dist"
+_console = Path(__file__).resolve().parents[2] / "Frontend" / "dist"
 if _console.exists():
     app.mount("/assets", StaticFiles(directory=_console / "assets"), name="assets")
 

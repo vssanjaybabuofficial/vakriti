@@ -1,6 +1,6 @@
 """Synthesize golden utterances with Gemini TTS (multilingual). Human recordings in audio/human/ take priority.
 
-cd backend && uv run python ../evals/synth.py
+cd Backend && uv run python evals/synth.py
 """
 from __future__ import annotations
 

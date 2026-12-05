@@ -1,0 +1,36 @@
+# ⚙️ Vakriti Backend
+
+FastAPI voice gateway, Case Supervisor and specialist agents (Cloud Run), plus the evals, infra and mock portal that support them.
+
+```
+Backend/
+├── app/
+│   ├── voice/        🎙️ Gemini Live bridge, prompts, tool declarations
+│   ├── agents/       🤖 supervisor (state machine), intake, eligibility, documents, portal, tracking, adk_app (ADK mesh)
+│   ├── rules/        ⚖️ versioned YAML scheme rules (cmchis_tn_v1, pmjay_v1) + deterministic engine
+│   ├── guardian/     🛡️ read-back, undo window, policy checks
+│   ├── harness/      🔁 act → verify loop with L1 retry, L2 escalate, L3 human
+│   ├── docs/         📄 name matching, PDF builder, document vault
+│   ├── channels/     💬 WhatsApp, IVR
+│   ├── security/     🔒 Aadhaar / OTP masking
+│   ├── store/        🗄️ case and audit-log models
+│   └── telemetry/    📈 per-stage latency, Cloud Trace export
+├── tests/            ✅ 32 tests, including the full offline case flow and portal chaos
+├── evals/            🧪 golden utterances, TTS synth, noise mixing, voice eval, portal chaos eval
+├── infra/            ☁️ Dockerfiles, Cloud Build, GCP bootstrap + deploy scripts, Agent Engine deploy
+├── portal-mock/      🏛️ mock TN CMCHIS portal with chaos modes (not a real government site)
+├── Makefile
+└── dev.sh            runs portal-mock :8090, API :8080 and the Frontend dev server :5173
+```
+
+## Commands
+
+```bash
+uv sync && cp .env.example .env
+make dev            # everything, locally
+make test           # pytest
+make portal-eval    # portal chaos eval (needs portal-mock on :8090)
+make voice-eval     # voice-in-noise eval (needs Vertex credentials)
+```
+
+See [Docs/SETUP.md](../Docs/SETUP.md), [Docs/EVALS.md](../Docs/EVALS.md) and [Docs/DEPLOY.md](../Docs/DEPLOY.md).

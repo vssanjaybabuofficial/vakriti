@@ -12,7 +12,7 @@ import uvicorn
 from app.agents.portal import CmchisPortalAgent
 from app.docs.vault import Vault
 
-PORTAL_DIR = Path(__file__).resolve().parents[2] / "portal-mock"
+PORTAL_DIR = Path(__file__).resolve().parents[1] / "portal-mock"
 
 
 def _free_port() -> int:

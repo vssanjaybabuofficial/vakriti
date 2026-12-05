@@ -1,5 +1,5 @@
 # Golden utterances for the noise-robustness eval. `expect` lists entities intake must recover.
-# Add real counter recordings as evals/audio/human/<id>.wav (16 kHz mono) to override synthesized audio.
+# Add real counter recordings as Backend/evals/audio/human/<id>.wav (16 kHz mono) to override synthesized audio.
 - id: ta01
   lang: ta-en
   text: "En appa-ku pona vaaram heart operation nadanthuchu. Ration card insurance-la claim panna mudiyuma?"
