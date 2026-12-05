@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 584" width="1200" height="584" role="img" aria-labelledby="t d">
+<title id="t">Vakriti Operator Console</title><desc id="d">Console wireframe: the transcript fills in, agent actions light up in turn, a name is corrected, the affidavit is approved and the ARN arrives after the OTP.</desc>
+<style>
+  text { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #0B2545; }
+  .h { font-size: 22px; font-weight: 700; }
+  .lane { font-size: 13px; font-weight: 700; letter-spacing: .06em; fill: #5F6368; }
+  .b { font-size: 15px; font-weight: 700; }
+  .s { font-size: 12px; fill: #3C4043; }
+  .xs { font-size: 11px; fill: #3C4043; }
+  .flow { stroke-dasharray: 6 6; animation: dash 1.2s linear infinite; }
+  .flow-slow { stroke-dasharray: 4 8; animation: dash 2.4s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -24; } }
+  @media (prefers-reduced-motion: reduce) { .flow, .flow-slow { animation: none; } }
+</style>
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5F6368"/></marker>
+  <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D93025"/></marker>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="1" y="1" width="1198" height="582" rx="18" fill="#FFFFFF" stroke="#DADCE0"/>
+<text x="30" y="44" class="h">Operator Console beside the live conversation</text>
+<rect x="30" y="62" width="1140" height="44" rx="10" fill="#0B2545"/>
+<circle cx="54" cy="84" r="7" fill="#EA4335"/><circle cx="76" cy="84" r="7" fill="#FBBC04"/><circle cx="98" cy="84" r="7" fill="#34A853"/>
+<text x="120" y="90" style="fill:#fff;font-size:15px;font-weight:700">Vakriti Operator Console · Case #4821 · Tanglish · noise: high</text>
+<circle cx="806" cy="84" r="6" fill="#EA4335"><animate attributeName="opacity" dur="1.2s" repeatCount="indefinite" values="1;0.2;1"/></circle>
+<text x="818" y="89" style="fill:#fff;font-size:13px;font-weight:700">LIVE</text>
+<text x="1150" y="90" text-anchor="end" style="fill:#8AB4F8;font-size:14px;font-weight:700">0.8 s to first audio</text>
+<rect x="30" y="118" width="370" height="372" rx="12" fill="#F1F3F4"/>
+<text x="46" y="144" class="lane">LIVE TRANSCRIPT</text>
+<rect x="414" y="118" width="370" height="372" rx="12" fill="#F1F3F4"/>
+<text x="430" y="144" class="lane">AGENT ACTION TIMELINE</text>
+<rect x="798" y="118" width="372" height="372" rx="12" fill="#F1F3F4"/>
+<text x="814" y="144" class="lane">CASE CARD</text>
+<g><animate attributeName="opacity" dur="18.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.0278" values="0;1"/><rect x="46" y="158" width="290" height="60" rx="10" fill="#FFFFFF" stroke="#DADCE0"/><text x="58" y="180" style="fill:#D93025;font-size:13px;font-weight:700">Citizen</text><text x="58" y="202" class="s" font-style="italic">“En appa-ku heart operation nadanthuchu…”</text></g>
+<g><animate attributeName="opacity" dur="18.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.1389" values="0;1"/><rect x="96" y="230" width="290" height="60" rx="10" fill="#E8F0FE" stroke="#DADCE0"/><text x="108" y="252" style="fill:#1A73E8;font-size:13px;font-weight:700">Vakriti</text><text x="108" y="274" class="s" font-style="italic">“Unga appa peru Murugan-aa?”</text></g>
+<g><animate attributeName="opacity" dur="18.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.2500" values="0;1"/><rect x="46" y="302" width="290" height="60" rx="10" fill="#FFFFFF" stroke="#DADCE0"/><text x="58" y="324" style="fill:#D93025;font-size:13px;font-weight:700">Citizen</text><text x="58" y="346" class="s" font-style="italic">“Murugan… illa illa, Murugesan.”</text></g>
+<g><animate attributeName="opacity" dur="18.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.3333" values="0;1"/><rect x="96" y="374" width="290" height="60" rx="10" fill="#E8F0FE" stroke="#DADCE0"/><text x="108" y="396" style="fill:#1A73E8;font-size:13px;font-weight:700">Vakriti</text><text x="108" y="418" class="s" font-style="italic">“Seri, Murugesan-nu maathitten.”</text></g>
+<g><animate attributeName="opacity" dur="18.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.3611" values="0;1"/><rect x="46" y="448" width="338" height="30" rx="8" fill="#E6F4EA"/><text x="58" y="468" class="s"><tspan font-weight="700">Correction:</tspan> Murugan → <tspan style="fill:#188038;font-weight:700">Murugesan</tspan></text></g>
+<circle cx="440" cy="172" r="9" fill="#DADCE0"/>
+<g><animate attributeName="opacity" dur="18.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.0833" values="0.25;1"/><circle cx="440" cy="172" r="9" fill="#188038"/><text x="460" y="170" class="b" style="font-size:14px">extract_case_entities</text><text x="460" y="188" style="fill:#188038;font-size:12px">done · 0.6 s</text></g>
+<circle cx="440" cy="224" r="9" fill="#DADCE0"/>
+<g><animate attributeName="opacity" dur="18.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.1667" values="0.25;1"/><circle cx="440" cy="224" r="9" fill="#188038"/><text x="460" y="222" class="b" style="font-size:14px">check_eligibility</text><text x="460" y="240" style="fill:#188038;font-size:12px">CMCHIS eligible · rule R-114</text></g>
+<circle cx="440" cy="276" r="9" fill="#DADCE0"/>
+<g><animate attributeName="opacity" dur="18.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.4167" values="0.25;1"/><circle cx="440" cy="276" r="9" fill="#D93025"/><text x="460" y="274" class="b" style="font-size:14px">verify_documents</text><text x="460" y="292" style="fill:#D93025;font-size:12px">name mismatch → operator</text></g>
+<circle cx="440" cy="328" r="9" fill="#DADCE0"/>
+<g><animate attributeName="opacity" dur="18.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5278" values="0.25;1"/><circle cx="440" cy="328" r="9" fill="#D93025"/><text x="460" y="326" class="b" style="font-size:14px">generate_affidavit</text><text x="460" y="344" style="fill:#D93025;font-size:12px">approved by operator</text></g>
+<circle cx="440" cy="380" r="9" fill="#DADCE0"/>
+<g><animate attributeName="opacity" dur="18.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.6389" values="0.25;1"/><circle cx="440" cy="380" r="9" fill="#188038"/><text x="460" y="378" class="b" style="font-size:14px">read_back</text><text x="460" y="396" style="fill:#188038;font-size:12px">citizen said “Sari”</text></g>
+<circle cx="440" cy="432" r="9" fill="#DADCE0"/>
+<g><animate attributeName="opacity" dur="18.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.7222" values="0.25;1"/><circle cx="440" cy="432" r="9" fill="#E37400"/><text x="460" y="430" class="b" style="font-size:14px">submit_application</text><text x="460" y="448" style="fill:#E37400;font-size:12px">waiting for OTP</text></g>
+<text x="814" y="176" class="s">Beneficiary</text><text x="940" y="176" class="b" style="font-size:14px">Murugesan</text>
+<text x="814" y="212" class="s">Scheme</text><text x="940" y="212" class="b" style="font-size:14px">CMCHIS (Tamil Nadu)</text>
+<text x="814" y="248" class="s">Hospital</text><text x="940" y="248" class="b" style="font-size:14px">Rajiv Gandhi GH</text>
+<text x="814" y="284" class="s">Package</text><text x="940" y="284" class="b" style="font-size:14px">Cardiac CABG</text>
+<text x="814" y="320" class="s">Claim</text><text x="940" y="320" class="b" style="font-size:14px">₹1,20,000</text>
+<text x="814" y="356" class="s">Documents</text><text x="940" y="356" class="b" style="font-size:14px">4 of 4 verified</text>
+<text x="814" y="392" class="s">ARN</text>
+<text x="940" y="392" class="b" style="font-size:14px;fill:#E37400">pending OTP<animate attributeName="opacity" dur="18.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.8611" values="1;0"/></text>
+<text x="940" y="392" class="b" style="font-size:14px;fill:#188038" opacity="0">TN-CMCHIS-2026-004821<animate attributeName="opacity" dur="18.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.8611" values="0;1"/></text>
+<rect x="814" y="420" width="160" height="44" rx="10" fill="#D93025"/><text x="894" y="447" text-anchor="middle" style="fill:#fff;font-size:14px;font-weight:700">Approve affidavit</text>
+<rect x="990" y="420" width="164" height="44" rx="10" fill="#fff" stroke="#0B2545" stroke-width="1.6"/>
+<text x="1072" y="447" text-anchor="middle" class="b" style="font-size:14px">Undo (15 s)</text>
+<rect x="30" y="502" width="276" height="62" rx="12" fill="#E8F0FE"/>
+<text x="50" y="542" style="fill:#1A73E8;font-size:26px;font-weight:700">23</text>
+<text x="92" y="540" class="s">cases completed today</text>
+<rect x="318" y="502" width="276" height="62" rx="12" fill="#E8F0FE"/>
+<text x="338" y="542" style="fill:#1A73E8;font-size:26px;font-weight:700">86%</text>
+<text x="396" y="540" class="s">steps automated</text>
+<rect x="606" y="502" width="276" height="62" rx="12" fill="#E8F0FE"/>
+<text x="626" y="542" style="fill:#1A73E8;font-size:26px;font-weight:700">3</text>
+<text x="652" y="540" class="s">human checkpoints on this case</text>
+<rect x="894" y="502" width="276" height="62" rx="12" fill="#E8F0FE"/>
+<text x="914" y="542" style="fill:#1A73E8;font-size:26px;font-weight:700">4</text>
+<text x="940" y="540" class="s">rejections avoided this week</text>
+</svg>

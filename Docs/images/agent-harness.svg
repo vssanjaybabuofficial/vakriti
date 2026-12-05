@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 486" width="1200" height="486" role="img" aria-labelledby="t d">
+<title id="t">Vakriti agent harness loop</title><desc id="d">Perceive, plan, act, observe, verify; failures retry (L1), escalate (L2) or go to a human (L3); dots show steps taking each route.</desc>
+<style>
+  text { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #0B2545; }
+  .h { font-size: 22px; font-weight: 700; }
+  .lane { font-size: 13px; font-weight: 700; letter-spacing: .06em; fill: #5F6368; }
+  .b { font-size: 15px; font-weight: 700; }
+  .s { font-size: 12px; fill: #3C4043; }
+  .xs { font-size: 11px; fill: #3C4043; }
+  .flow { stroke-dasharray: 6 6; animation: dash 1.2s linear infinite; }
+  .flow-slow { stroke-dasharray: 4 8; animation: dash 2.4s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -24; } }
+  @media (prefers-reduced-motion: reduce) { .flow, .flow-slow { animation: none; } }
+</style>
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5F6368"/></marker>
+  <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D93025"/></marker>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="1" y="1" width="1198" height="484" rx="18" fill="#FFFFFF" stroke="#DADCE0"/>
+<text x="40" y="44" class="h">Every agent runs Gemini inside a harness loop</text>
+<text x="40" y="68" class="s">CHARIOT: context, honesty, authority, recovery, interpretability, outcome, traceability. Each dot is one step.</text>
+<rect x="40" y="124" width="190" height="86" rx="12" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.6"/>
+<text x="135.0" y="152.0" text-anchor="middle" class="b">1. Perceive</text>
+<text x="135.0" y="170.0" text-anchor="middle" class="s">voice turn, tool</text>
+<text x="135.0" y="185.0" text-anchor="middle" class="s">result or photo</text>
+<line x1="234" y1="167.0" x2="276" y2="167.0" stroke="#5F6368" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="282" y="124" width="190" height="86" rx="12" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.6"/>
+<text x="377.0" y="152.0" text-anchor="middle" class="b">2. Plan</text>
+<text x="377.0" y="170.0" text-anchor="middle" class="s">Gemini picks the</text>
+<text x="377.0" y="185.0" text-anchor="middle" class="s">next tool</text>
+<line x1="476" y1="167.0" x2="518" y2="167.0" stroke="#5F6368" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="524" y="124" width="190" height="86" rx="12" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.6"/>
+<text x="619.0" y="152.0" text-anchor="middle" class="b">3. Act</text>
+<text x="619.0" y="170.0" text-anchor="middle" class="s">function call with</text>
+<text x="619.0" y="185.0" text-anchor="middle" class="s">a JSON schema</text>
+<line x1="718" y1="167.0" x2="760" y2="167.0" stroke="#5F6368" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="766" y="124" width="190" height="86" rx="12" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.6"/>
+<text x="861.0" y="152.0" text-anchor="middle" class="b">4. Observe</text>
+<text x="861.0" y="170.0" text-anchor="middle" class="s">output, screenshot,</text>
+<text x="861.0" y="185.0" text-anchor="middle" class="s">status</text>
+<line x1="960" y1="167.0" x2="1002" y2="167.0" stroke="#5F6368" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1008" y="124" width="190" height="86" rx="12" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.6"/>
+<text x="1103.0" y="152.0" text-anchor="middle" class="b">5. Verify</text>
+<text x="1103.0" y="170.0" text-anchor="middle" class="s">schema + rules +</text>
+<text x="1103.0" y="185.0" text-anchor="middle" class="s">critic + confidence</text>
+<path d="M1103.0,124 V102 H135.0 V122" fill="none" stroke="#E37400" stroke-width="2" class="flow" marker-end="url(#arr)"/>
+<text x="619.0" y="94" text-anchor="middle" style="fill:#E37400;font-size:13px;font-weight:700" dy="2">L1 · retry with feedback and backoff, up to 3 times</text>
+<line x1="1103.0" y1="210" x2="1103.0" y2="250" stroke="#5F6368" stroke-width="2"/>
+<line x1="200" y1="250" x2="1103.0" y2="250" stroke="#5F6368" stroke-width="2"/>
+<line x1="200" y1="250" x2="200" y2="326" stroke="#188038" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="35.0" y="330" width="330" height="92" rx="12" fill="#E6F4EA" stroke="#188038" stroke-width="1.6"/>
+<text x="200.0" y="361.0" text-anchor="middle" class="b">Commit</text>
+<text x="200.0" y="379.0" text-anchor="middle" class="s">through the Guardian to the system</text>
+<text x="200.0" y="394.0" text-anchor="middle" class="s">of record, then spoken confirmation</text>
+<circle r="7" fill="#188038" filter="url(#glow)" opacity="0.95"><animateMotion dur="8.0s" begin="0.0s" repeatCount="indefinite" path="M135.0,167.0 H1103.0 V250 H200 V330" rotate="auto"/></circle>
+<rect x="35.0" y="330" width="330" height="92" rx="12" fill="none" stroke="#188038" stroke-width="5" opacity="0"><animate attributeName="opacity" dur="8.0s" begin="0.0s" repeatCount="indefinite" keyTimes="0;0.86;0.92;1" values="0;0;1;0"/></rect>
+<line x1="600" y1="250" x2="600" y2="326" stroke="#1A73E8" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="435.0" y="330" width="330" height="92" rx="12" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.6"/>
+<text x="600.0" y="361.0" text-anchor="middle" class="b">Escalate (L2)</text>
+<text x="600.0" y="379.0" text-anchor="middle" class="s">the Supervisor re-plans or hands</text>
+<text x="600.0" y="394.0" text-anchor="middle" class="s">the task to another agent</text>
+<circle r="7" fill="#1A73E8" filter="url(#glow)" opacity="0.95"><animateMotion dur="8.0s" begin="2.0s" repeatCount="indefinite" path="M135.0,167.0 H1103.0 V250 H600 V330" rotate="auto"/></circle>
+<rect x="435.0" y="330" width="330" height="92" rx="12" fill="none" stroke="#1A73E8" stroke-width="5" opacity="0"><animate attributeName="opacity" dur="8.0s" begin="2.0s" repeatCount="indefinite" keyTimes="0;0.86;0.92;1" values="0;0;1;0"/></rect>
+<line x1="1000" y1="250" x2="1000" y2="326" stroke="#D93025" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="835.0" y="330" width="330" height="92" rx="12" fill="#FCE8E6" stroke="#D93025" stroke-width="1.6"/>
+<text x="1000.0" y="361.0" text-anchor="middle" class="b">Ask a human (L3)</text>
+<text x="1000.0" y="379.0" text-anchor="middle" class="s">low confidence, OTP, affidavit</text>
+<text x="1000.0" y="394.0" text-anchor="middle" class="s">or an out-of-policy request</text>
+<circle r="7" fill="#D93025" filter="url(#glow)" opacity="0.95"><animateMotion dur="8.0s" begin="4.0s" repeatCount="indefinite" path="M135.0,167.0 H1103.0 V250 H1000 V330" rotate="auto"/></circle>
+<rect x="835.0" y="330" width="330" height="92" rx="12" fill="none" stroke="#D93025" stroke-width="5" opacity="0"><animate attributeName="opacity" dur="8.0s" begin="4.0s" repeatCount="indefinite" keyTimes="0;0.86;0.92;1" values="0;0;1;0"/></rect>
+<circle r="7" fill="#E37400" filter="url(#glow)" opacity="0.95"><animateMotion dur="6.0s" begin="6s" repeatCount="indefinite" path="M135.0,167.0 H1103.0 V102 H135.0 V122" rotate="auto"/></circle>
+<text x="40" y="462" class="s">The Guardian sits between every agent and any write: policy check → spoken read-back → 15 s undo → hash-chained audit.</text>
+</svg>

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" role="img" aria-labelledby="t d">
+<title id="t">Vakriti agent memory</title><desc id="d">Write path: agent step, PII mask, Firestore episodes, Memory Bank lessons, Firestore and Vector Search facts, BigQuery copy. Recall path: embed, Vector Search and Memory Bank, re-rank, context pack.</desc>
+<style>
+  text { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #0B2545; }
+  .h { font-size: 22px; font-weight: 700; }
+  .lane { font-size: 13px; font-weight: 700; letter-spacing: .06em; fill: #5F6368; }
+  .b { font-size: 15px; font-weight: 700; }
+  .s { font-size: 12px; fill: #3C4043; }
+  .xs { font-size: 11px; fill: #3C4043; }
+  .flow { stroke-dasharray: 6 6; animation: dash 1.2s linear infinite; }
+  .flow-slow { stroke-dasharray: 4 8; animation: dash 2.4s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -24; } }
+  @media (prefers-reduced-motion: reduce) { .flow, .flow-slow { animation: none; } }
+</style>
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5F6368"/></marker>
+  <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D93025"/></marker>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="1" y="1" width="1198" height="518" rx="18" fill="#FFFFFF" stroke="#DADCE0"/>
+<text x="30" y="44" class="h">How agent memory works</text>
+<text x="30" y="68" class="s">Everything is PII-masked before it leaves the process. Locally the same interface runs on SQLite, offline.</text>
+<text x="30" y="104" class="lane">WRITE · AFTER EVERY AGENT STEP</text>
+<rect x="30" y="120" width="170" height="64" rx="12" fill="#E8EAF0" stroke="#0B2545" stroke-width="1.6"/>
+<text x="115.0" y="144.0" text-anchor="middle" class="b">Agent step</text>
+<text x="115.0" y="162.0" text-anchor="middle" class="s">harness outcome</text>
+<rect x="240" y="120" width="150" height="64" rx="12" fill="#FEF3E0" stroke="#E37400" stroke-width="1.6"/>
+<text x="315.0" y="144.0" text-anchor="middle" class="b">PII mask</text>
+<text x="315.0" y="162.0" text-anchor="middle" class="s">Aadhaar · OTP</text>
+<rect x="440" y="112" width="230" height="50" rx="12" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.6"/>
+<text x="555.0" y="129.0" text-anchor="middle" class="b">Episodic memory</text>
+<text x="555.0" y="147.0" text-anchor="middle" class="s">Firestore · every step</text>
+<rect x="440" y="172" width="230" height="50" rx="12" fill="#FCE8E6" stroke="#D93025" stroke-width="1.6"/>
+<text x="555.0" y="189.0" text-anchor="middle" class="b">Lesson</text>
+<text x="555.0" y="207.0" text-anchor="middle" class="s">Memory Bank · failed steps only</text>
+<rect x="720" y="112" width="230" height="50" rx="12" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.6"/>
+<text x="835.0" y="129.0" text-anchor="middle" class="b">Procedural memory</text>
+<text x="835.0" y="147.0" text-anchor="middle" class="s">Firestore · transaction</text>
+<rect x="720" y="172" width="230" height="50" rx="12" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.6"/>
+<text x="835.0" y="189.0" text-anchor="middle" class="b">Fact + vector</text>
+<text x="835.0" y="207.0" text-anchor="middle" class="s">Firestore doc + Vector Search</text>
+<rect x="990" y="120" width="180" height="64" rx="12" fill="#E6F4EA" stroke="#188038" stroke-width="1.6"/>
+<text x="1080.0" y="144.0" text-anchor="middle" class="b">BigQuery</text>
+<text x="1080.0" y="162.0" text-anchor="middle" class="s">hourly copy of episodes</text>
+<path d="M200,152 H238" fill="none" stroke="#5F6368" stroke-width="1.6" class="flow" marker-end="url(#arr)"/>
+<path d="M390,152 C410,152 410,137 438,137" fill="none" stroke="#5F6368" stroke-width="1.6" class="flow" marker-end="url(#arr)"/>
+<path d="M390,152 C410,152 410,197 438,197" fill="none" stroke="#5F6368" stroke-width="1.6" class="flow" marker-end="url(#arr)"/>
+<path d="M670,137 C690,88 960,88 1040,118" fill="none" stroke="#5F6368" stroke-width="1.6" class="flow" marker-end="url(#arr)"/>
+<text x="720" y="244" class="xs">procedural: healed portal selectors, kept while they keep working</text>
+<text x="720" y="258" class="xs">facts: rules, rates, hospitals, glossary; re-embedded only when changed</text>
+<text x="440" y="244" class="xs">Memory Bank merges near-duplicate lessons</text>
+<circle r="7" fill="#E37400" filter="url(#glow)" opacity="0.95"><animateMotion dur="4.0s" begin="0s" repeatCount="indefinite" path="M200,152 H240 C410,152 410,137 440,137 H670" rotate="auto"/></circle>
+<circle r="6" fill="#D93025" filter="url(#glow)" opacity="0.95"><animateMotion dur="4.0s" begin="2s" repeatCount="indefinite" path="M200,152 H240 C410,152 410,197 440,197 H670" rotate="auto"/></circle>
+<text x="30" y="300" class="lane">RECALL · BEFORE EVERY MODEL CALL</text>
+<rect x="30" y="318" width="170" height="64" rx="12" fill="#E8EAF0" stroke="#0B2545" stroke-width="1.6"/>
+<text x="115.0" y="342.0" text-anchor="middle" class="b">Query</text>
+<text x="115.0" y="360.0" text-anchor="middle" class="s">the step’s goal + case</text>
+<rect x="240" y="318" width="150" height="64" rx="12" fill="#FEF3E0" stroke="#E37400" stroke-width="1.6"/>
+<text x="315.0" y="342.0" text-anchor="middle" class="b">Embed</text>
+<text x="315.0" y="360.0" text-anchor="middle" class="s">gemini-embedding-001</text>
+<rect x="440" y="310" width="230" height="50" rx="12" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.6"/>
+<text x="555.0" y="327.0" text-anchor="middle" class="b">Vector Search</text>
+<text x="555.0" y="345.0" text-anchor="middle" class="s">nearest neighbours by namespace</text>
+<rect x="440" y="370" width="230" height="50" rx="12" fill="#FCE8E6" stroke="#D93025" stroke-width="1.6"/>
+<text x="555.0" y="387.0" text-anchor="middle" class="b">Memory Bank</text>
+<text x="555.0" y="405.0" text-anchor="middle" class="s">similar past lessons</text>
+<rect x="720" y="318" width="200" height="64" rx="12" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.6"/>
+<text x="820.0" y="342.0" text-anchor="middle" class="b">Re-rank</text>
+<text x="820.0" y="360.0" text-anchor="middle" class="s">cosine + keyword boost</text>
+<rect x="960" y="310" width="210" height="80" rx="12" fill="#E6F4EA" stroke="#188038" stroke-width="1.6"/>
+<text x="1065.0" y="335.0" text-anchor="middle" class="b">Context pack</text>
+<text x="1065.0" y="353.0" text-anchor="middle" class="s">case · lessons · history</text>
+<text x="1065.0" y="368.0" text-anchor="middle" class="s">knowledge · procedures</text>
+<path d="M200,350 H238" fill="none" stroke="#5F6368" stroke-width="1.6" class="flow" marker-end="url(#arr)"/>
+<path d="M390,350 C410,350 410,335 438,335" fill="none" stroke="#5F6368" stroke-width="1.6" class="flow" marker-end="url(#arr)"/>
+<path d="M390,350 C410,350 410,395 438,395" fill="none" stroke="#5F6368" stroke-width="1.6" class="flow" marker-end="url(#arr)"/>
+<path d="M670,335 C695,335 695,350 718,350" fill="none" stroke="#5F6368" stroke-width="1.6" class="flow" marker-end="url(#arr)"/>
+<path d="M670,395 C695,395 695,350 718,350" fill="none" stroke="#5F6368" stroke-width="1.6" class="flow" marker-end="url(#arr)"/>
+<path d="M920,350 H958" fill="none" stroke="#5F6368" stroke-width="1.6" class="flow" marker-end="url(#arr)"/>
+<text x="440" y="442" class="xs">fact documents fetched from Firestore by id</text>
+<text x="960" y="410" class="xs">trimmed to a character budget, then</text>
+<text x="960" y="424" class="xs">given to Gemini with the step</text>
+<circle r="7" fill="#1A73E8" filter="url(#glow)" opacity="0.95"><animateMotion dur="4.5s" begin="0.5s" repeatCount="indefinite" path="M200,350 H240 C410,350 410,335 440,335 H670 C695,335 695,350 720,350 H958" rotate="auto"/></circle>
+<circle r="6" fill="#D93025" filter="url(#glow)" opacity="0.95"><animateMotion dur="4.5s" begin="2.7s" repeatCount="indefinite" path="M200,350 H240 C410,350 410,395 440,395 H670 C695,395 695,350 720,350 H958" rotate="auto"/></circle>
+<rect x="30" y="462" width="1140" height="40" rx="10" fill="#F1F3F4"/>
+<text x="46" y="487" class="s">If embeddings or Vector Search are unavailable (for example while the index deploys), recall falls back to keyword overlap and the agent keeps working.</text>
+</svg>

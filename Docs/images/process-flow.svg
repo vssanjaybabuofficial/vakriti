@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 345" width="1200" height="345" role="img" aria-labelledby="t d">
+<title id="t">Vakriti process flow</title><desc id="d">Seven steps from Speak to Track, each with its human checkpoint; a token moves through the steps.</desc>
+<style>
+  text { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #0B2545; }
+  .h { font-size: 22px; font-weight: 700; }
+  .lane { font-size: 13px; font-weight: 700; letter-spacing: .06em; fill: #5F6368; }
+  .b { font-size: 15px; font-weight: 700; }
+  .s { font-size: 12px; fill: #3C4043; }
+  .xs { font-size: 11px; fill: #3C4043; }
+  .flow { stroke-dasharray: 6 6; animation: dash 1.2s linear infinite; }
+  .flow-slow { stroke-dasharray: 4 8; animation: dash 2.4s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -24; } }
+  @media (prefers-reduced-motion: reduce) { .flow, .flow-slow { animation: none; } }
+</style>
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5F6368"/></marker>
+  <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D93025"/></marker>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="1" y="1" width="1198" height="343" rx="18" fill="#FFFFFF" stroke="#DADCE0"/>
+<text x="30" y="46" class="h">From a spoken request to a filed, tracked application</text>
+<text x="30" y="72" class="s">A case moves left to right; red cards are the human checkpoints at each step.</text>
+<line x1="30" y1="146" x2="1164" y2="146" stroke="#DADCE0" stroke-width="3" class="flow-slow"/>
+<g><rect x="30" y="96" width="150" height="100" rx="12" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.6"/>
+<text x="105.0" y="131.0" text-anchor="middle" class="b">Speak</text>
+<text x="105.0" y="149.0" text-anchor="middle" class="s">Tamil at the counter</text>
+<text x="105.0" y="164.0" text-anchor="middle" class="s">or on an IVR call</text><circle cx="48" cy="114" r="11" fill="#1A73E8"/><text x="48" y="118" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:700">1</text><rect x="30" y="96" width="150" height="100" rx="12" fill="none" stroke="#1A73E8" stroke-width="4" opacity="0"><animate attributeName="opacity" dur="14.0s" begin="0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.1429" values="1;0"/></rect></g>
+<g opacity="0.35"><animate attributeName="opacity" dur="14.0s" begin="0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.1429" values="1;0.35"/><line x1="105.0" y1="196" x2="105.0" y2="224" stroke="#D93025" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="30" y="224" width="150" height="62" rx="12" fill="#FCE8E6" stroke="#D93025" stroke-width="1.6"/>
+<text x="105.0" y="247.0" text-anchor="middle" class="s">Low confidence</text>
+<text x="105.0" y="265.0" text-anchor="middle" class="s">operator types after 2 misses</text></g>
+<g><rect x="194" y="96" width="150" height="100" rx="12" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.6"/>
+<text x="269.0" y="131.0" text-anchor="middle" class="b">Understand</text>
+<text x="269.0" y="149.0" text-anchor="middle" class="s">Gemini Live extracts</text>
+<text x="269.0" y="164.0" text-anchor="middle" class="s">and confirms by voice</text><circle cx="212" cy="114" r="11" fill="#1A73E8"/><text x="212" y="118" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:700">2</text><rect x="194" y="96" width="150" height="100" rx="12" fill="none" stroke="#1A73E8" stroke-width="4" opacity="0"><animate attributeName="opacity" dur="14.0s" begin="0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.1429;0.2857" values="0;1;0"/></rect></g>
+<g opacity="0.35"><animate attributeName="opacity" dur="14.0s" begin="0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.1429;0.2857" values="0.35;1;0.35"/><line x1="269.0" y1="196" x2="269.0" y2="224" stroke="#D93025" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="194" y="224" width="150" height="62" rx="12" fill="#FCE8E6" stroke="#D93025" stroke-width="1.6"/>
+<text x="269.0" y="247.0" text-anchor="middle" class="s">Out-of-policy / duplicate</text>
+<text x="269.0" y="265.0" text-anchor="middle" class="s">operator picks</text></g>
+<g><rect x="358" y="96" width="150" height="100" rx="12" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.6"/>
+<text x="433.0" y="131.0" text-anchor="middle" class="b">Check eligibility</text>
+<text x="433.0" y="149.0" text-anchor="middle" class="s">rule engine picks the</text>
+<text x="433.0" y="164.0" text-anchor="middle" class="s">scheme, cites rule IDs</text><circle cx="376" cy="114" r="11" fill="#1A73E8"/><text x="376" y="118" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:700">3</text><rect x="358" y="96" width="150" height="100" rx="12" fill="none" stroke="#1A73E8" stroke-width="4" opacity="0"><animate attributeName="opacity" dur="14.0s" begin="0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.2857;0.4286" values="0;1;0"/></rect></g>
+<g opacity="0.35"><animate attributeName="opacity" dur="14.0s" begin="0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.2857;0.4286" values="0.35;1;0.35"/><line x1="433.0" y1="196" x2="433.0" y2="224" stroke="#D93025" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="358" y="224" width="150" height="62" rx="12" fill="#FCE8E6" stroke="#D93025" stroke-width="1.6"/>
+<text x="433.0" y="247.0" text-anchor="middle" class="s">Name mismatch</text>
+<text x="433.0" y="265.0" text-anchor="middle" class="s">affidavit, operator approves</text></g>
+<g><rect x="522" y="96" width="150" height="100" rx="12" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.6"/>
+<text x="597.0" y="131.0" text-anchor="middle" class="b">Collect documents</text>
+<text x="597.0" y="149.0" text-anchor="middle" class="s">photo → vision check</text>
+<text x="597.0" y="164.0" text-anchor="middle" class="s">→ PDF under 200 KB</text><circle cx="540" cy="114" r="11" fill="#1A73E8"/><text x="540" y="118" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:700">4</text><rect x="522" y="96" width="150" height="100" rx="12" fill="none" stroke="#1A73E8" stroke-width="4" opacity="0"><animate attributeName="opacity" dur="14.0s" begin="0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.4286;0.5714" values="0;1;0"/></rect></g>
+<g opacity="0.35"><animate attributeName="opacity" dur="14.0s" begin="0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.4286;0.5714" values="0.35;1;0.35"/><line x1="597.0" y1="196" x2="597.0" y2="224" stroke="#D93025" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="522" y="224" width="150" height="62" rx="12" fill="#FCE8E6" stroke="#D93025" stroke-width="1.6"/>
+<text x="597.0" y="247.0" text-anchor="middle" class="s">Spoken correction</text>
+<text x="597.0" y="265.0" text-anchor="middle" class="s">only that field re-read</text></g>
+<g><rect x="686" y="96" width="150" height="100" rx="12" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.6"/>
+<text x="761.0" y="131.0" text-anchor="middle" class="b">Read back</text>
+<text x="761.0" y="149.0" text-anchor="middle" class="s">“Sari-aa?” +</text>
+<text x="761.0" y="164.0" text-anchor="middle" class="s">15 s undo window</text><circle cx="704" cy="114" r="11" fill="#1A73E8"/><text x="704" y="118" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:700">5</text><rect x="686" y="96" width="150" height="100" rx="12" fill="none" stroke="#1A73E8" stroke-width="4" opacity="0"><animate attributeName="opacity" dur="14.0s" begin="0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5714;0.7143" values="0;1;0"/></rect></g>
+<g opacity="0.35"><animate attributeName="opacity" dur="14.0s" begin="0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5714;0.7143" values="0.35;1;0.35"/><line x1="761.0" y1="196" x2="761.0" y2="224" stroke="#D93025" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="686" y="224" width="150" height="62" rx="12" fill="#FCE8E6" stroke="#D93025" stroke-width="1.6"/>
+<text x="761.0" y="247.0" text-anchor="middle" class="s">Aadhaar OTP</text>
+<text x="761.0" y="265.0" text-anchor="middle" class="s">citizen reads it aloud</text></g>
+<g><rect x="850" y="96" width="150" height="100" rx="12" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.6"/>
+<text x="925.0" y="131.0" text-anchor="middle" class="b">Submit</text>
+<text x="925.0" y="149.0" text-anchor="middle" class="s">portal agent files it;</text>
+<text x="925.0" y="164.0" text-anchor="middle" class="s">ARN spoken + WhatsApp</text><circle cx="868" cy="114" r="11" fill="#1A73E8"/><text x="868" y="118" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:700">6</text><rect x="850" y="96" width="150" height="100" rx="12" fill="none" stroke="#1A73E8" stroke-width="4" opacity="0"><animate attributeName="opacity" dur="14.0s" begin="0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.7143;0.8571" values="0;1;0"/></rect></g>
+<g opacity="0.35"><animate attributeName="opacity" dur="14.0s" begin="0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.7143;0.8571" values="0.35;1;0.35"/><line x1="925.0" y1="196" x2="925.0" y2="224" stroke="#D93025" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="850" y="224" width="150" height="62" rx="12" fill="#FCE8E6" stroke="#D93025" stroke-width="1.6"/>
+<text x="925.0" y="247.0" text-anchor="middle" class="s">Query / SLA breach</text>
+<text x="925.0" y="265.0" text-anchor="middle" class="s">grievance draft approved</text></g>
+<g><rect x="1014" y="96" width="150" height="100" rx="12" fill="#E6F4EA" stroke="#188038" stroke-width="1.6"/>
+<text x="1089.0" y="131.0" text-anchor="middle" class="b">Track</text>
+<text x="1089.0" y="149.0" text-anchor="middle" class="s">status every 5–7 days</text>
+<text x="1089.0" y="164.0" text-anchor="middle" class="s">until the money is paid</text><circle cx="1032" cy="114" r="11" fill="#188038"/><text x="1032" y="118" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:700">7</text><rect x="1014" y="96" width="150" height="100" rx="12" fill="none" stroke="#188038" stroke-width="4" opacity="0"><animate attributeName="opacity" dur="14.0s" begin="0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.8571" values="0;1"/></rect></g>
+<circle r="9" fill="#E37400" filter="url(#glow)" opacity="0.95"><animateMotion dur="14.0s" begin="0s" repeatCount="indefinite" path="M38,146 H1156" rotate="auto"/></circle>
+<text x="30" y="326" class="xs">Deterministic rules decide; Gemini handles the conversation. Nothing is written to a portal without the spoken “yes”.</text>
+</svg>
