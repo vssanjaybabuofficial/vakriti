@@ -1,0 +1,42 @@
+{
+  // Material Icon Theme: a folder icon for every folder in this repo.
+  "material-icon-theme.folders.associations": {
+    // Top level
+    "Docs": "docs",
+    "backend": "server",
+    "console": "console",
+    "evals": "benchmark",
+    "infra": "container",
+    "portal-mock": "mock",
+
+    // backend/
+    "app": "app",
+    "src": "src",
+    "vakriti_backend": "python",
+    "tests": "test",
+
+    // backend/app/
+    "agents": "robot",
+    "channels": "messages",
+    "docs": "docs",
+    "guardian": "guard",
+    "harness": "core",
+    "rules": "rules",
+    "schemes": "policy",
+    "security": "secure",
+    "store": "database",
+    "telemetry": "log",
+    "voice": "audio",
+
+    // console/
+    "dist": "dist",
+    "public": "public",
+    "assets": "resource",
+
+    // evals/
+    "audio": "audio",
+    "noise": "audio",
+    "golden": "json",
+    "results": "log"
+  }
+}
