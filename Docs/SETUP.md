@@ -47,6 +47,11 @@ All settings live in `Backend/.env` (see [`Backend/.env.example`](../Backend/.en
 | `VAKRITI_PORTAL_BASE_URL` | State portal (mock) | `http://localhost:8090` |
 | `VAKRITI_DOC_VAULT_BUCKET` | GCS bucket for the document vault | local folder |
 | `VAKRITI_WHATSAPP_TOKEN` / `VAKRITI_WHATSAPP_PHONE_ID` | Meta WhatsApp Cloud API | simulated pane |
+| `VAKRITI_MEMORY_BACKEND` | Agent memory: `local` (case database) or `gcp` (Firestore + Vector Search + Memory Bank) | `local` |
+| `VAKRITI_MEMORY_EMBEDDINGS` / `VAKRITI_EMBEDDING_MODEL` | Semantic recall with embeddings; off means keyword matching only | `true` / `gemini-embedding-001` |
+| `VAKRITI_VECTOR_INDEX` / `VAKRITI_VECTOR_ENDPOINT` / `VAKRITI_VECTOR_LOCATION` | Vertex AI Vector Search resources (set by `deploy.sh`) | — / — / `asia-south1` |
+| `VAKRITI_AGENT_ENGINE` | Agent Engine instance whose Memory Bank stores lessons (set by `deploy.sh`) | — |
+| `VAKRITI_ANALYTICS_DATASET` | BigQuery dataset for the hourly audit + episode export | off |
 
 Check current model IDs in the Vertex AI Model Garden before a demo.
 

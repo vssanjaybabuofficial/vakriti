@@ -9,13 +9,14 @@ Backend/
 │   ├── agents/       🤖 supervisor (state machine), intake, eligibility, documents, portal, tracking, adk_app (ADK mesh)
 │   ├── rules/        ⚖️ versioned YAML scheme rules (cmchis_tn_v1, pmjay_v1) + deterministic engine
 │   ├── guardian/     🛡️ read-back, undo window, policy checks
-│   ├── harness/      🔁 act → verify loop with L1 retry, L2 escalate, L3 human
+│   ├── harness/      🔁 act → verify loop with L1 retry, L2 escalate, L3 human; context packs
+│   ├── memory/       🧠 semantic, lesson, episodic, procedural memory: local (SQL) or GCP (Firestore, Vector Search, Memory Bank)
 │   ├── docs/         📄 name matching, PDF builder, document vault
 │   ├── channels/     💬 WhatsApp, IVR
-│   ├── security/     🔒 Aadhaar / OTP masking
-│   ├── store/        🗄️ case and audit-log models
+│   ├── security/     🔒 Aadhaar / OTP masking, Secret Manager
+│   ├── store/        🗄️ case and audit-log models, BigQuery export
 │   └── telemetry/    📈 per-stage latency, Cloud Trace export
-├── tests/            ✅ 32 tests, including the full offline case flow and portal chaos
+├── tests/            ✅ 49 tests, including the full offline case flow, portal chaos and the memory backends
 ├── evals/            🧪 golden utterances, TTS synth, noise mixing, voice eval, portal chaos eval
 ├── infra/            ☁️ Dockerfiles, Cloud Build, GCP bootstrap + deploy scripts, Agent Engine deploy
 ├── portal-mock/      🏛️ mock TN CMCHIS portal with chaos modes (not a real government site)
