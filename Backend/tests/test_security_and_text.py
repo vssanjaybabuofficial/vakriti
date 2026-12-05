@@ -36,3 +36,11 @@ def test_name_matching():
     assert names_match("Murugesan S", "S Murugesan")
     assert names_match("Lakshmi", "Laxmi") or name_similarity("Lakshmi", "Laxmi") > 0.6
     assert not names_match("Murugesan", "Murugan")
+
+
+async def test_concurrent_audit_appends_keep_the_hash_chain(repo):
+    import asyncio
+
+    case = await repo.create_case()
+    await asyncio.gather(*(repo.append(case.id, f"event_{i}", "system", {"i": i}) for i in range(20)))
+    assert await repo.verify_chain(case.id)

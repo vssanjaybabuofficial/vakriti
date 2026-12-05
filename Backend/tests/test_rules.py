@@ -38,3 +38,10 @@ def test_missing_documents_listed():
 def test_suggest_prefers_eligible_scheme():
     ranked = suggest_schemes(GOOD_FACTS)  # no Ayushman card -> PMJAY ineligible
     assert ranked[0].scheme == "CMCHIS"
+
+
+def test_unstated_ration_card_needs_info_not_ineligible():
+    facts = {k: v for k, v in GOOD_FACTS.items() if k != "ration_card_number"}
+    d = evaluate("CMCHIS", facts)
+    assert d.outcome == Outcome.NEEDS_INFO and "ration_card_number" in d.missing_facts
+    assert not d.failed_rules

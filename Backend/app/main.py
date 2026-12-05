@@ -95,9 +95,11 @@ async def metrics() -> dict[str, Any]:
             if e.kind.startswith(("facts_", "eligibility_", "document_", "readback_", "write_", "application_",
                                   "status_", "receipt_", "affidavit_", "field_", "otp_")):
                 total += 1
+                failed = ((e.kind == "document_checked" and e.payload.get("status") != "verified")
+                          or (e.kind == "facts_extracted" and e.payload.get("harness", {}).get("level") != "commit"))
                 if e.kind in human:
                     checkpoints += 1
-                else:
+                elif not failed:  # a step that escalated or never ran is not automation
                     automated += 1
     return {
         "cases_total": len(cases),

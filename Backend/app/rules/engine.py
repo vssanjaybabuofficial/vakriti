@@ -98,13 +98,12 @@ def _norm(value: Any) -> str:
 def _evaluate_rule(rule: dict[str, Any], facts: dict[str, Any], scheme: Scheme) -> RuleResult:
     rid, text, op = rule["id"], rule["text"], rule["op"]
     value = facts.get(rule["field"])
-    if op != "present" and value in (None, ""):
+    if value in (None, ""):  # not stated yet is "needs info", never "ineligible" (that includes `present`)
         return RuleResult(rid, text, None, f"missing fact: {rule['field']}")
 
     match op:
         case "present":
-            ok = value not in (None, "")
-            return RuleResult(rid, text, ok, "" if ok else f"{rule['field']} not provided")
+            return RuleResult(rid, text, True, "")
         case "eq":
             ok = _norm(value) == _norm(rule["value"])
             return RuleResult(rid, text, ok, f"{value!r} vs required {rule['value']!r}")

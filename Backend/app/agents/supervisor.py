@@ -113,6 +113,12 @@ class Supervisor:
 
         outcome = await run_step("extract_case_entities", case_id, act, verify, self.s.max_harness_retries,
                                  agent="agent:intake", context=ctx)
+        if "res" not in state:  # every attempt raised (e.g. Gemini unreachable): nothing was heard reliably
+            await self.repo.append(case_id, "extraction_failed", "agent:intake", {"harness": as_dict(outcome)})
+            return {"facts": case.facts, "error": "extraction unavailable",
+                    "ask_again": [], "operator_typing": [], "corrections": {},
+                    "instruction": "Apologise briefly: the details could not be processed just now. Ask the "
+                                   "operator to enter them on the console, and do not check eligibility yet."}
         facts: dict[str, Any] = state.get("facts", {})
         conf: dict[str, float] = state.get("conf", {})
         accepted = {k: v for k, v in facts.items() if conf.get(k, 0) >= self.s.low_confidence_threshold}
@@ -242,7 +248,12 @@ class Supervisor:
                                  self.s.max_harness_retries, agent="agent:documents", context=ctx)
         doc = holder.get("doc")
         doc_type = (doc.doc_type if doc else expected_type) or "other"
-        status = "verified" if outcome.level == Level.COMMIT else "needs_retake" if outcome.level == Level.L3_HUMAN else "unreadable"
+        if doc is None:  # the check itself never ran (e.g. Gemini unreachable): the photo may be fine
+            status = "check_unavailable"
+        else:
+            status = ("verified" if outcome.level == Level.COMMIT
+                      else "needs_retake" if outcome.level == Level.L3_HUMAN else "unreadable")
+        issues = list(dict.fromkeys(outcome.reasons))  # retries repeat the same error
         uri = None
         if status == "verified":
             pdf = image_to_pdf(image, self.s.pdf_max_bytes, title=f"{case_id}_{doc_type}")
@@ -251,13 +262,16 @@ class Supervisor:
         assert case is not None
         entry = {"status": status, "source": source, "holder_name": doc.holder_name if doc else "",
                  "other_names": doc.other_names if doc else [], "numbers": doc.numbers if doc else {},
-                 "issues": outcome.reasons, "uri": uri}
+                 "issues": issues, "uri": uri}
         await self._set(case_id, documents={**case.documents, doc_type: entry})
         await self.repo.append(case_id, "document_checked", "agent:documents",
                                {"doc_type": doc_type, "status": status, "harness": as_dict(outcome)})
-        if status != "verified":
+        if status == "check_unavailable":
+            await self.notify(case_id, f"The {doc_type.replace('_', ' ')} could not be checked right now. "
+                                       "Keep the photo; the operator can upload it again shortly.")
+        elif status != "verified":
             await self.notify(case_id, f"The {doc_type.replace('_', ' ')} photo is not usable "
-                                       f"({'; '.join(outcome.reasons)}). Ask for a clearer photo.")
+                                       f"({'; '.join(issues)}). Ask for a clearer photo.")
         return {"doc_type": doc_type, **{k: v for k, v in entry.items() if k != "uri"}}
 
     async def verify_documents(self, case_id: str) -> dict[str, Any]:
@@ -276,7 +290,12 @@ class Supervisor:
             self._spawn(self._affidavit_flow(case_id, beneficiary, mismatches, case.facts.get("applicant_name")))
         elif missing:
             result["instruction"] = f"Ask for these documents: {', '.join(missing)}."
-        elif not bad:
+        elif any(v.get("status") == "check_unavailable" for v in case.documents.values()):
+            result["instruction"] = ("Document checking is unavailable right now. Do not ask for new photos; "
+                                     "tell the citizen the operator will re-check them shortly.")
+        elif bad:
+            result["instruction"] = f"Ask for clearer photos of: {', '.join(bad)}."
+        else:
             result["instruction"] = "All documents verified. Proceed to read_back."
         bus.publish(case_id, "tool_call", {"name": "verify_documents", "status": "human" if mismatches else "done",
                                            "reason": "name mismatch → operator" if mismatches

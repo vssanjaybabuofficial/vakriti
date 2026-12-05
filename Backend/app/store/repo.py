@@ -1,9 +1,11 @@
 """Case repository and hash-chained, append-only audit log."""
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import secrets
+from collections import defaultdict
 from datetime import datetime
 from typing import Any
 
@@ -28,6 +30,10 @@ class Repo:
     def __init__(self, url: str):
         self.engine: AsyncEngine = create_async_engine(url)
         self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)
+        # Appending reads the case's last hash then inserts: concurrent appends for one case (an operator
+        # action and the agent awaiting it) would both chain to the same parent. One writer per case at a
+        # time; sufficient for the single-instance deployment (scale-out needs a row lock in Postgres).
+        self._append_locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
 
     async def init(self) -> None:
         async with self.engine.begin() as conn:
@@ -73,7 +79,7 @@ class Repo:
     # --- audit (append-only) -------------------------------------------------
     async def append(self, case_id: str, kind: str, actor: str, payload: dict[str, Any], note: str | None = None) -> AuditEvent:
         safe = mask_payload(payload)
-        async with self.sessions() as s:
+        async with self._append_locks[case_id], self.sessions() as s:
             last = await s.execute(
                 select(AuditEvent.hash).where(AuditEvent.case_id == case_id).order_by(AuditEvent.seq.desc()).limit(1)
             )

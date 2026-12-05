@@ -40,7 +40,7 @@ async def test_full_case(repo, tmp_path, monkeypatch, portal_url):  # noqa: F811
         await http.post(f"{portal_url}/dev/chaos", json={"modes": ["rename"], "rate": 0.3, "seed": 1})
 
     # --- stub Gemini -------------------------------------------------------
-    async def fake_extract(transcript, known, feedback=None):
+    async def fake_extract(transcript, known, feedback=None, context=""):
         f = intake.FieldValue
         amount = "120000" if "illa" in transcript.lower() else "110000"
         return intake.IntakeResult(language="ta-en", intent="CMCHIS claim", scheme_hint="CMCHIS", fields=[
@@ -57,7 +57,7 @@ async def test_full_case(repo, tmp_path, monkeypatch, portal_url):  # noqa: F811
     names = {"ration_card": "Murugan", "aadhaar": "Murugesan", "hospital_estimate": "S. Murugesan",
              "income_certificate": "Murugesan"}
 
-    async def fake_inspect(image, mime, expected, feedback):
+    async def fake_inspect(image, mime, expected, feedback, context=""):
         return doc_agent.DocInspection(doc_type=expected, holder_name=names[expected], confidence=0.9)
 
     async def fake_affidavit(*a, **k):
@@ -121,7 +121,7 @@ async def test_full_case(repo, tmp_path, monkeypatch, portal_url):  # noqa: F811
     hitl.resolve(req.id, {"otp": otp})
     for _ in range(200):
         c = await repo.get_case(cid)
-        if c.arn:
+        if c.arn and any(c.arn in n for n in notes):  # the ARN note follows the DB write by one audit append
             break
         await asyncio.sleep(0.1)
     assert c.arn.startswith("TN-CMC-2026-") and c.status == "submitted"
@@ -142,3 +142,35 @@ async def test_full_case(repo, tmp_path, monkeypatch, portal_url):  # noqa: F811
     while not events.empty():
         seen.add(events.get_nowait()["type"])
     assert {"case_card", "tool_call", "readback", "undo_window", "hitl_open", "whatsapp_out"} <= seen
+
+
+async def test_extraction_outage_is_reported_not_silent(repo, tmp_path, monkeypatch):
+    settings = Settings(use_vertex=False, undo_window_seconds=0.2, harness_backoff_seconds=0.01)
+
+    async def down(*a, **k):
+        raise RuntimeError("403 PERMISSION_DENIED")
+
+    monkeypatch.setattr(intake, "extract", down)
+    hitl = HitlManager()
+    vault = Vault(bucket="", local_dir=str(tmp_path / "vault"))
+    sup = Supervisor(repo, Guardian(repo, 0.2), hitl, vault, settings, None, None)  # type: ignore[arg-type]
+    case = await repo.create_case()
+    r = await sup.extract_case_entities(case.id, "Citizen: appa peru Murugesan")
+    assert r["error"] == "extraction unavailable" and "operator" in r["instruction"]
+    assert "extraction_failed" in [e.kind for e in await repo.events(case.id)]
+
+
+async def test_vision_outage_is_not_blamed_on_the_photo(repo, tmp_path, monkeypatch):
+    settings = Settings(use_vertex=False, undo_window_seconds=0.2, harness_backoff_seconds=0.01)
+
+    async def down(*a, **k):
+        raise RuntimeError("403 PERMISSION_DENIED")
+
+    monkeypatch.setattr(doc_agent, "inspect", down)
+    vault = Vault(bucket="", local_dir=str(tmp_path / "vault"))
+    sup = Supervisor(repo, Guardian(repo, 0.2), HitlManager(), vault, settings, None, None)  # type: ignore[arg-type]
+    case = await repo.create_case()
+    out = await sup.add_document(case.id, _jpeg(), "image/jpeg", "aadhaar")
+    assert out["status"] == "check_unavailable" and len(out["issues"]) == 1  # retries deduplicated
+    r = await sup.verify_documents(case.id)
+    assert "Do not ask for new photos" in r["instruction"]
