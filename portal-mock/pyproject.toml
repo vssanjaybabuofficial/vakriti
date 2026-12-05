@@ -1,0 +1,6 @@
+[project]
+name = "vakriti-portal-mock"
+version = "0.1.0"
+description = "Mock Tamil Nadu CMCHIS claim portal with chaos injection, for Vakriti prototype testing"
+requires-python = ">=3.12"
+dependencies = ["fastapi>=0.115", "uvicorn[standard]>=0.30", "python-multipart>=0.0.9"]

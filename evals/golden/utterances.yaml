@@ -1,0 +1,58 @@
+# Golden utterances for the noise-robustness eval. `expect` lists entities intake must recover.
+# Add real counter recordings as evals/audio/human/<id>.wav (16 kHz mono) to override synthesized audio.
+- id: ta01
+  lang: ta-en
+  text: "En appa-ku pona vaaram heart operation nadanthuchu. Ration card insurance-la claim panna mudiyuma?"
+  expect: {package: Cardiac CABG}
+- id: ta02
+  lang: ta-en
+  text: "Avar peru Murugesan. Rajiv Gandhi GH-la operation pannanga."
+  expect: {beneficiary_name: Murugesan, hospital: Rajiv Gandhi GH}
+- id: ta03
+  lang: ta-en
+  text: "Murugan... illa illa, Murugesan."
+  expect: {beneficiary_name: Murugesan}
+- id: ta04
+  lang: ta-en
+  text: "Hospital estimate oru latcham irupathu aayiram rooba."
+  expect: {claim_amount: 120000}
+- id: ta05
+  lang: ta-en
+  text: "Ration card number three three three zero one two three four five six seven eight."
+  expect: {ration_card_number: "333012345678"}
+- id: ta06
+  lang: ta
+  text: "எங்க குடும்ப வருமானம் வருஷத்துக்கு தொண்ணூறு ஆயிரம் ரூபாய்."
+  expect: {annual_family_income: 90000}
+- id: ta07
+  lang: ta
+  text: "என் அம்மா பேரு லட்சுமி. கண் ஆபரேஷன் பண்ணனும்."
+  expect: {beneficiary_name: Lakshmi, package: Cataract Surgery}
+- id: ta08
+  lang: ta-en
+  text: "Illa, amount onnu irupathanju aayiram illa, oru latcham irupathu aayiram."
+  expect: {claim_amount: 120000}
+- id: hi01
+  lang: hi-en
+  text: "Mere papa ka bypass surgery hua hai, Ayushman card se claim karna hai."
+  expect: {package: Cardiac CABG}
+- id: hi02
+  lang: hi-en
+  text: "Unka naam Ramesh Kumar hai, Safdarjung Hospital mein admit hain."
+  expect: {beneficiary_name: Ramesh Kumar, hospital: Safdarjung Hospital}
+- id: hi03
+  lang: hi-en
+  text: "Total bill ek lakh das hazaar rupaye hai."
+  expect: {claim_amount: 110000}
+- id: hi04
+  lang: hi
+  text: "मेरी माँ का घुटना बदलना है, खर्चा डेढ़ लाख है।"
+  expect: {package: Knee Replacement, claim_amount: 150000}
+- id: hi05
+  lang: hi-en
+  text: "Sunita... nahi nahi, Sunitha, with h."
+  expect: {beneficiary_name: Sunitha}
+- id: en01
+  lang: en
+  text: "My father had a coronary angioplasty at Government Rajaji Hospital, the bill is one lakh."
+  expect: {package: Coronary Angioplasty, hospital: Government Rajaji Hospital, claim_amount: 100000}

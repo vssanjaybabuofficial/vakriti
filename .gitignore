@@ -1,0 +1,14 @@
+.env
+*.db
+backend/vault/
+backend/.venv/
+console/node_modules/
+console/dist/
+evals/audio/synth/
+evals/audio/mixed/
+evals/noise/_synthetic_babble.wav
+evals/results/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.DS_Store

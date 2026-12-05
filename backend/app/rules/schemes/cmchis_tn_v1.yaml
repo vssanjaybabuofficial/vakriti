@@ -1,0 +1,62 @@
+# Chief Minister's Comprehensive Health Insurance Scheme (Tamil Nadu)
+# NOTE: thresholds and package rates are illustrative for the prototype and must be
+# verified against the current Government Order before any pilot.
+scheme: CMCHIS
+state: TN
+version: "cmchis_tn_v1"
+effective_from: "2024-01-01"
+display_name: "CMCHIS (Tamil Nadu)"
+coverage_per_family_per_year: 500000
+required_documents: [ration_card, aadhaar, hospital_estimate, income_certificate]
+rules:
+  - id: R-101
+    text: "Beneficiary must be a resident of Tamil Nadu."
+    field: state
+    op: eq
+    value: TN
+  - id: R-108
+    text: "Family must hold a valid ration card (smart card)."
+    field: ration_card_number
+    op: present
+  - id: R-114
+    text: "Annual family income must not exceed Rs 1,20,000."
+    field: annual_family_income
+    op: lte
+    value: 120000
+  - id: R-120
+    text: "Hospital must be empanelled under CMCHIS."
+    field: hospital
+    op: in_list
+    list: empanelled_hospitals
+  - id: R-125
+    text: "Procedure must be a covered CMCHIS package."
+    field: package
+    op: in_map
+    map: packages
+  - id: R-130
+    text: "Claim amount must not exceed the package rate."
+    field: claim_amount
+    op: lte_map_value
+    map: packages
+    key_field: package
+  - id: R-140
+    text: "Claim amount must not exceed the remaining annual family cover."
+    field: claim_amount
+    op: lte_field
+    other: remaining_cover
+lists:
+  empanelled_hospitals:
+    - Rajiv Gandhi Government General Hospital
+    - Rajiv Gandhi GH
+    - Government Rajaji Hospital
+    - Coimbatore Medical College Hospital
+    - Tirunelveli Medical College Hospital
+    - Apollo Hospitals Greams Road
+maps:
+  packages:
+    Cardiac CABG: 120000
+    Coronary Angioplasty: 100000
+    Cataract Surgery: 15000
+    Knee Replacement: 150000
+    Dialysis (per session): 2500
+    Caesarean Delivery: 20000

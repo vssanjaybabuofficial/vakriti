@@ -1,0 +1,46 @@
+# Ayushman Bharat PM-JAY (national). Illustrative values for the prototype.
+scheme: PMJAY
+state: ALL
+version: "pmjay_v1"
+effective_from: "2024-01-01"
+display_name: "Ayushman Bharat PM-JAY"
+coverage_per_family_per_year: 500000
+required_documents: [ayushman_card, aadhaar, hospital_estimate]
+rules:
+  - id: P-201
+    text: "Family must hold an Ayushman (PM-JAY) card or be listed in the SECC database."
+    field: ayushman_card_number
+    op: present
+  - id: P-210
+    text: "Hospital must be PM-JAY empanelled."
+    field: hospital
+    op: in_list
+    list: empanelled_hospitals
+  - id: P-220
+    text: "Procedure must be a covered HBP package."
+    field: package
+    op: in_map
+    map: packages
+  - id: P-230
+    text: "Claim amount must not exceed the package rate."
+    field: claim_amount
+    op: lte_map_value
+    map: packages
+    key_field: package
+  - id: P-240
+    text: "Claim amount must not exceed the remaining annual family cover."
+    field: claim_amount
+    op: lte_field
+    other: remaining_cover
+lists:
+  empanelled_hospitals:
+    - Rajiv Gandhi Government General Hospital
+    - Rajiv Gandhi GH
+    - AIIMS New Delhi
+    - Safdarjung Hospital
+maps:
+  packages:
+    Cardiac CABG: 110000
+    Coronary Angioplasty: 90000
+    Cataract Surgery: 12000
+    Knee Replacement: 140000
