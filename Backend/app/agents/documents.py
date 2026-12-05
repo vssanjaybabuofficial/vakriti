@@ -33,9 +33,10 @@ class DocInspection(BaseModel):
     notes: str = ""
 
 
-async def inspect(image: bytes, mime: str, expected_type: str | None, feedback: list[str]) -> DocInspection:
+async def inspect(image: bytes, mime: str, expected_type: str | None, feedback: list[str],
+                  context: str = "") -> DocInspection:
     s = get_settings()
-    prompt = "Inspect this document."
+    prompt = f"{context}\n\nInspect this document." if context else "Inspect this document."
     if expected_type:
         prompt += f" The operator says it should be a {expected_type}."
     if feedback:

@@ -5,6 +5,7 @@ from typing import Any
 
 from app import gemini
 from app.config import get_settings
+from app.harness.chariot import grounding_problems
 from app.rules.engine import Decision
 
 EXPLAIN_SYSTEM = """You explain a welfare-scheme eligibility decision to a CSC operator and citizen.
@@ -21,12 +22,24 @@ def template_explanation(d: Decision) -> str:
     return f"Not eligible for {d.scheme}: {fails}"
 
 
-async def explain(d: Decision, language: str) -> str:
-    try:
-        return (await gemini.text(get_settings().pro_model, f"Language: {language}\nDecision: {d.to_dict()}",
-                                  system=EXPLAIN_SYSTEM, temperature=0.2)).strip() or template_explanation(d)
-    except Exception:  # noqa: BLE001 - explanation is optional; the decision stands
-        return template_explanation(d)
+async def explain(d: Decision, language: str, feedback: list[str] | None = None) -> str:
+    """Model-written explanation. The harness checks it is grounded and falls back to the template."""
+    prompt = f"Language: {language}\nDecision: {d.to_dict()}"
+    if feedback:
+        prompt += "\nYour previous explanation was rejected: " + "; ".join(feedback) + ". Fix it."
+    return (await gemini.text(get_settings().pro_model, prompt, system=EXPLAIN_SYSTEM, temperature=0.2)).strip()
+
+
+def honesty_check(d: Decision, text: str, facts: dict[str, Any]) -> list[str]:
+    """H of CHARIOT: the explanation may only cite rules from the decision and amounts from the case,
+    and must not contradict the outcome."""
+    problems = grounding_problems(text, facts=facts, rule_ids=[r.rule_id for r in d.results])
+    if not text:
+        problems.append("empty explanation")
+    lowered = text.lower()
+    if d.outcome.value == "eligible" and ("not eligible" in lowered or "ineligible" in lowered):
+        problems.append("contradicts the decision (says not eligible)")
+    return problems
 
 
 def summarize(decisions: list[Decision]) -> dict[str, Any]:

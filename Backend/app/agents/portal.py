@@ -4,6 +4,9 @@ Resilience ladder per action:
   1. cached selector (#id)            - fast path
   2. accessible label (get_by_label)  - survives renamed ids/names
   3. Gemini vision self-heal          - screenshot + DOM inventory -> pick the input
+Procedural memory: whichever heal found a field is remembered (skill `portal_locate`, trigger = field key)
+and tried right after the cached id next time; a remembered selector that stops working is counted as a
+failure and dropped once it fails more often than it works.
 Step-level: retry 5xx/timeouts with backoff; restart the flow on session expiry; verify each page title.
 Human fallback: Aadhaar OTP always comes from the operator (otp_provider); after exhausting retries the
 caller escalates to manual filing.
@@ -67,14 +70,17 @@ class HealPick(BaseModel):
 
 class CmchisPortalAgent:
     def __init__(self, base_url: str | None = None, vault: Vault | None = None, headless: bool = True,
-                 max_flow_restarts: int = 6, step_retries: int = 3, use_vision_heal: bool = True):
+                 max_flow_restarts: int = 6, step_retries: int = 3, use_vision_heal: bool = True,
+                 memory: Any = None):
         self.base = (base_url or get_settings().portal_base_url).rstrip("/")
         self.vault = vault or Vault()
         self.headless = headless
         self.max_flow_restarts = max_flow_restarts
         self.step_retries = step_retries
         self.use_vision_heal = use_vision_heal
-        self.metrics: dict[str, int] = {"heals_label": 0, "heals_vision": 0, "retries": 0, "restarts": 0}
+        self.memory = memory
+        self.metrics: dict[str, int] = {"heals_label": 0, "heals_vision": 0, "heals_memory": 0, "retries": 0,
+                                        "restarts": 0}
 
     # ------------------------------------------------------------------ public
     async def submit(self, case: Any, otp_provider: OtpProvider, on_event: OnEvent) -> dict[str, Any]:
@@ -232,16 +238,43 @@ class CmchisPortalAgent:
         by_id = page.locator(f"#{key}")
         if await by_id.count() == 1:
             return by_id
+        remembered = await self._remembered(page, key)
+        if remembered is not None:
+            self.metrics["heals_memory"] += 1
+            return remembered
         by_label = page.get_by_label(label, exact=True)
         if await by_label.count() == 1:
             self.metrics["heals_label"] += 1
+            await self._learn(key, by_label, "label")
             return by_label
         if self.use_vision_heal:
             picked = await self._vision_heal(page, key, label)
             if picked is not None:
                 self.metrics["heals_vision"] += 1
+                await self._learn(key, picked, "vision")
                 return picked
         raise TransientPortalError(f"could not locate field {key!r}")
+
+    async def _remembered(self, page: Page, key: str):
+        if self.memory is None:
+            return None
+        proc = await self.memory.procedure("portal_locate", key)
+        if proc is None:
+            return None
+        loc = page.locator(proc["steps"]["selector"])
+        if await loc.count() == 1:
+            await self.memory.learn("portal_locate", key, proc["steps"], success=True)
+            return loc
+        await self.memory.learn("portal_locate", key, proc["steps"], success=False)
+        return None
+
+    async def _learn(self, key: str, locator: Any, how: str) -> None:
+        if self.memory is None:
+            return
+        element_id = await locator.get_attribute("id")
+        if element_id:
+            log.info("portal: learned selector for %s via %s", key, how)
+            await self.memory.learn("portal_locate", key, {"selector": f'[id="{element_id}"]'}, success=True)
 
     async def _vision_heal(self, page: Page, key: str, label: str):
         inventory = await page.evaluate("""() => [...document.querySelectorAll('input,select,textarea')]

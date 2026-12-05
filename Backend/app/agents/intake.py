@@ -89,9 +89,13 @@ def validate_facts(result: IntakeResult) -> tuple[dict[str, Any], dict[str, floa
     return facts, conf, problems
 
 
-async def extract(transcript: str, known_facts: dict[str, Any], feedback: list[str] | None = None) -> IntakeResult:
+async def extract(transcript: str, known_facts: dict[str, Any], feedback: list[str] | None = None,
+                  context: str = "") -> IntakeResult:
+    """`context` is the rendered ContextPack (case state, glossary, lessons from earlier mis-hearings)."""
     s = get_settings()
     prompt = f"Known facts so far: {known_facts}\n\nConversation transcript:\n{transcript}"
+    if context:
+        prompt = f"{context}\n\n{prompt}"
     if feedback:
         prompt += "\n\nYour previous extraction had these problems; fix them:\n- " + "\n- ".join(feedback)
     return await gemini.structured(s.flash_model, prompt, IntakeResult, system=INTAKE_SYSTEM)

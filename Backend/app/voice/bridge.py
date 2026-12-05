@@ -17,7 +17,7 @@ from google.genai import types
 from app.agents.supervisor import Supervisor
 from app.config import get_settings
 from app.events import bus
-from app.gemini import client
+from app.gemini import live_client
 from app.telemetry.latency import latency
 from app.voice.prompts import SYSTEM_INSTRUCTION
 from app.voice.tools import TOOLS
@@ -109,7 +109,7 @@ class LiveCaseSession:
     async def _run_once(self) -> None:
         s = get_settings()
         with latency.span("voice.connect"):
-            cm = client().aio.live.connect(model=s.live_model, config=live_config(self._resume_handle))
+            cm = live_client().aio.live.connect(model=s.live_model, config=live_config(self._resume_handle))
             session = await cm.__aenter__()
         self._session = session
         bus.publish(self.case_id, "voice_status", {"state": "live", "model": s.live_model})

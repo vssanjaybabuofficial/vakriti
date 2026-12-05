@@ -1,6 +1,8 @@
 """Case Supervisor: owns the case state machine and implements every tool the voice concierge can call.
 
 Gemini (Live) converses and chooses tools; this class enforces order, rules, HITL and the Guardian.
+Every model-backed step runs through the CHARIOT harness (app/harness) with a context pack built from
+the case and agent memory (app/memory); outcomes and human corrections are written back as episodes.
 """
 from __future__ import annotations
 
@@ -19,6 +21,8 @@ from app.docs.pdf import image_to_pdf
 from app.docs.vault import Vault
 from app.events import bus
 from app.guardian.guardian import Guardian, PolicyViolation
+from app.harness.chariot import check_authority, grounding_problems
+from app.harness.context import build_context
 from app.harness.loop import Level, Verdict, as_dict, run_step
 from app.hitl import HitlKind, HitlManager
 from app.rules.engine import Outcome, evaluate, suggest_schemes
@@ -33,10 +37,11 @@ READBACK_FIELDS = ["beneficiary_name", "scheme", "hospital", "package", "claim_a
 
 class Supervisor:
     def __init__(self, repo: Repo, guardian: Guardian, hitl: HitlManager, vault: Vault, settings: Settings,
-                 portal: Any, tracker: Any = None):
+                 portal: Any, tracker: Any = None, memory: Any = None):
         self.repo, self.guardian, self.hitl, self.vault, self.s = repo, guardian, hitl, vault, settings
         self.portal = portal
         self.tracker = tracker
+        self.memory = memory
         self._misses: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
         self._notifiers: dict[str, Notify] = {}
         self._bg: set[asyncio.Task[Any]] = set()
@@ -56,6 +61,14 @@ class Supervisor:
                 await fn(message)
             except Exception:
                 log.exception("notifier failed")
+
+    async def _context(self, agent: str, action: str, case: Any, query: str = ""):
+        return await build_context(self.memory, agent, action, case, query, self.s.memory_episode_window)
+
+    async def _remember_human(self, case_id: str, agent: str, action: str, summary: str) -> None:
+        """A human had to step in: store it as an episode so the agent's next context carries the lesson."""
+        if self.memory is not None:
+            await self.memory.record_episode(agent, action, "human", summary, case_id=case_id)
 
     def _spawn(self, coro: Awaitable[Any]) -> None:
         t = asyncio.ensure_future(coro)
@@ -86,9 +99,11 @@ class Supervisor:
         case = await self.repo.get_case(case_id)
         assert case is not None
         state: dict[str, Any] = {}
+        ctx = await self._context("agent:intake", "extract_case_entities", case, transcript[-400:])
+        rendered = ctx.render(self.s.context_char_budget)
 
         async def act(attempt: int, feedback: list[str]) -> intake.IntakeResult:
-            return await intake.extract(transcript, case.facts, feedback)
+            return await intake.extract(transcript, case.facts, feedback, context=rendered)
 
         def verify(res: intake.IntakeResult) -> Verdict:
             facts, conf, problems = intake.validate_facts(res)
@@ -96,7 +111,8 @@ class Supervisor:
             hard = [p for p in problems if "unknown field" not in p and "ration card" not in p]
             return Verdict(not hard, "; ".join(problems) or "schema valid")
 
-        outcome = await run_step("extract_case_entities", case_id, act, verify, self.s.max_harness_retries)
+        outcome = await run_step("extract_case_entities", case_id, act, verify, self.s.max_harness_retries,
+                                 agent="agent:intake", context=ctx)
         facts: dict[str, Any] = state.get("facts", {})
         conf: dict[str, float] = state.get("conf", {})
         accepted = {k: v for k, v in facts.items() if conf.get(k, 0) >= self.s.low_confidence_threshold}
@@ -144,6 +160,9 @@ class Supervisor:
             value = int(float(str(value).replace(",", "")))
         await self._set(case_id, facts={**case.facts, field: value})
         await self.repo.append(case_id, "field_typed", "operator", {"field": field, "value": value})
+        await self._remember_human(case_id, "agent:intake", "extract_case_entities",
+                                   f"{field} was misheard {self.s.max_asr_misses}x (heard {heard!r}); operator typed it. "
+                                   f"Ask for {field.replace('_', ' ')} slowly, digit by digit.")
         self._misses[case_id].pop(field, None)
         await self.notify(case_id, f"The operator entered {field.replace('_', ' ')}. Continue the case.")
 
@@ -178,7 +197,21 @@ class Supervisor:
             else:
                 decision = ranked[0]
             decision = evaluate(decision.scheme, facts, docs)
-        explanation = await elig_agent.explain(decision, case.language or "ta")
+        lang = case.language or "ta"
+
+        async def explain(attempt: int, feedback: list[str]) -> str:
+            return await elig_agent.explain(decision, lang, feedback)
+
+        def grounded(text: str) -> Verdict:
+            problems = elig_agent.honesty_check(decision, text, facts)
+            return Verdict(not problems, "; ".join(problems) or "grounded in decision")
+
+        async def template(_: list[str]) -> str:
+            return elig_agent.template_explanation(decision)
+
+        explained = await run_step("explain_decision", case_id, explain, grounded, 2,
+                                   agent="agent:eligibility", fallback=template)
+        explanation = explained.value or elig_agent.template_explanation(decision)
         await self._set(case_id, scheme=decision.scheme, decision=decision.to_dict(),
                         facts={**facts, "scheme": decision.scheme},
                         status="documents" if decision.outcome == Outcome.ELIGIBLE else "eligibility")
@@ -197,13 +230,16 @@ class Supervisor:
                            source: str = "counter") -> dict[str, Any]:
         """Called from console upload / camera / WhatsApp webhook (not by the voice model)."""
         holder: dict[str, doc_agent.DocInspection] = {}
+        ctx = await self._context("agent:documents", "verify_documents", await self.repo.get_case(case_id),
+                                  f"{expected_type or ''} document photo")
+        rendered = ctx.render(self.s.context_char_budget)
 
         async def act(attempt: int, feedback: list[str]) -> doc_agent.DocInspection:
-            holder["doc"] = await doc_agent.inspect(image, mime, expected_type, feedback)
+            holder["doc"] = await doc_agent.inspect(image, mime, expected_type, feedback, context=rendered)
             return holder["doc"]
 
         outcome = await run_step("verify_documents", case_id, act, doc_agent.verify_inspection,
-                                 self.s.max_harness_retries)
+                                 self.s.max_harness_retries, agent="agent:documents", context=ctx)
         doc = holder.get("doc")
         doc_type = (doc.doc_type if doc else expected_type) or "other"
         status = "verified" if outcome.level == Level.COMMIT else "needs_retake" if outcome.level == Level.L3_HUMAN else "unreadable"
@@ -249,12 +285,21 @@ class Supervisor:
 
     async def _affidavit_flow(self, case_id: str, beneficiary: str, mismatches: list[dict[str, Any]],
                               applicant: str | None) -> None:
-        try:
-            draft = await doc_agent.draft_affidavit(beneficiary, mismatches, applicant)
-        except Exception:  # noqa: BLE001
+        async def act(attempt: int, feedback: list[str]) -> str:
+            return await doc_agent.draft_affidavit(beneficiary, mismatches, applicant)
+
+        def grounded(text: str) -> Verdict:
+            problems = grounding_problems(text or "", require=[beneficiary, "[SIGNATURE]"])
+            return Verdict(not problems, "; ".join(problems) or "names and placeholders present")
+
+        async def template(_: list[str]) -> str:
             variants = ", ".join(m["found"] for m in mismatches)
-            draft = (f"I, {applicant or beneficiary}, declare that {beneficiary} and {variants} refer to one and the "
-                     "same person.\n[SIGNATURE] [DATE] [PLACE]")
+            return (f"I, {applicant or beneficiary}, declare that {beneficiary} and {variants} refer to one and the "
+                    "same person.\n[SIGNATURE] [DATE] [PLACE]")
+
+        drafted = await run_step("draft_affidavit", case_id, act, grounded, 2, agent="agent:documents",
+                                 fallback=template)
+        draft = drafted.value or await template([])
         bus.publish(case_id, "tool_call", {"name": "generate_affidavit", "status": "human", "reason": "awaiting operator"})
         req = self.hitl.open(case_id, HitlKind.AFFIDAVIT, "Approve self-declaration affidavit", draft=draft,
                              mismatches=mismatches)
@@ -294,6 +339,9 @@ class Supervisor:
         assert case is not None
         if corrections:
             clean = {k: v for k, v in corrections.items() if k in intake.ALLOWED_FIELDS or k == "scheme"}
+            await self._remember_human(case_id, "agent:intake", "extract_case_entities",
+                                       "citizen corrected at read-back: " + ", ".join(
+                                           f"{k} {case.facts.get(k)!r} -> {v!r}" for k, v in clean.items()))
             for k in clean.keys() & intake.NUMERIC:
                 clean[k] = int(float(str(clean[k]).replace(",", "")))
             await self.update_case_facts(case_id, clean)
@@ -311,6 +359,9 @@ class Supervisor:
                                "operator can still undo. You will get a note when the portal needs the OTP or returns the ARN."}
 
     async def _commit_submission(self, case_id: str, changes: dict[str, Any]) -> dict[str, Any]:
+        grant = check_authority("agent:portal", "submit_application", via_guardian=True)  # only the Guardian calls this
+        await self.repo.append(case_id, "authority_granted", "agent:guardian",
+                               {"agent": "agent:portal", "action": "submit_application", "grant": grant})
         await self._set(case_id, status="submitting")
         self._spawn(self._run_portal(case_id))
         return {"queued": True}

@@ -31,7 +31,7 @@ from audio_utils import SR, read_wav
 from app.agents import intake
 from app.config import get_settings
 from app.docs.names import name_similarity
-from app.gemini import client
+from app.gemini import live_client
 from app.voice.bridge import live_config
 
 CHUNK = 1600  # 100 ms
@@ -64,7 +64,7 @@ async def run_clip(path: Path, utt: dict, cond: str, sem: asyncio.Semaphore) -> 
     speech_end_s = (len(audio) - SR) / SR  # clips are padded with 1 s trailing silence
     async with sem:
         transcript, first_audio_ms, tool_calls = [], None, 0
-        async with client().aio.live.connect(model=s.live_model, config=live_config()) as session:
+        async with live_client().aio.live.connect(model=s.live_model, config=live_config()) as session:
             t0 = time.perf_counter()
 
             async def send():
