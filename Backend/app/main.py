@@ -25,7 +25,13 @@ from app.config import get_settings
 from app.docs.vault import Vault
 from app.events import bus
 from app.guardian.guardian import Guardian, PolicyViolation
+from app.harness import loop as harness
+from app.harness.chariot import AUTHORITY, ledger
 from app.hitl import hitl
+from app.memory.seed import seed_semantic
+from app.memory.store import MemoryStore
+from app.security.secrets import audit_env_file
+from app.store.analytics import BigQueryExporter
 from app.store.repo import Repo
 from app.telemetry.latency import latency, setup_tracing
 from app.voice.bridge import LiveCaseSession
@@ -39,6 +45,7 @@ class Services:
     guardian: Guardian
     supervisor: Supervisor
     tracker: Tracker
+    memory: MemoryStore
     whatsapp: WhatsApp
     sessions: dict[str, LiveCaseSession]
 
@@ -49,16 +56,20 @@ svc = Services()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     s = get_settings()
+    audit_env_file(".env")  # warn loudly if a secret was left in .env instead of Secret Manager
     setup_tracing(s.gcp_project if s.use_vertex else None)
-    svc.repo = Repo(s.database_url)
+    svc.repo = Repo(s.database_url_resolved())
     await svc.repo.init()
-    adk_app.bind_repo(svc.repo)
+    svc.memory = MemoryStore(svc.repo)
+    log.info("semantic memory seeded with %d facts", await seed_semantic(svc.memory))
+    harness.bind(svc.repo, svc.memory, s.harness_backoff_seconds)
+    adk_app.bind_repo(svc.repo, svc.memory)
     vault = Vault()
-    portal = CmchisPortalAgent(s.portal_base_url, vault)
+    portal = CmchisPortalAgent(s.portal_base_url, vault, memory=svc.memory)
     svc.whatsapp = WhatsApp()
     svc.guardian = Guardian(svc.repo, s.undo_window_seconds)
-    svc.tracker = Tracker(svc.repo, portal, hitl, s, svc.whatsapp)
-    svc.supervisor = Supervisor(svc.repo, svc.guardian, hitl, vault, s, portal, svc.tracker)
+    svc.tracker = Tracker(svc.repo, portal, hitl, s, svc.whatsapp, memory=svc.memory)
+    svc.supervisor = Supervisor(svc.repo, svc.guardian, hitl, vault, s, portal, svc.tracker, memory=svc.memory)
     svc.sessions = {}
     yield
     await svc.repo.close()
@@ -94,7 +105,41 @@ async def metrics() -> dict[str, Any]:
         "steps_automated_pct": round(100 * automated / total, 1) if total else None,
         "human_checkpoints": checkpoints,
         "latency": latency.summary(),
+        "outcomes": ledger.summary(),  # O of CHARIOT: per agent/action commit rate and attempts
     }
+
+
+# ---------------------------------------------------------------- CHARIOT: trace, memory, authority
+@app.get("/api/cases/{case_id}/trace")
+async def case_trace(case_id: str) -> dict[str, Any]:
+    """I + T: every harness step for a case — who acted, under what authority, on what context, each
+    attempt's reason, the recovery taken and the final outcome. Backed by the hash-chained audit log."""
+    if not await svc.repo.get_case(case_id):
+        raise HTTPException(404)
+    steps = [e.payload | {"seq": e.seq} for e in await svc.repo.events(case_id) if e.kind == "harness_step"]
+    return {"chain_valid": await svc.repo.verify_chain(case_id), "steps": steps,
+            "episodes": await svc.memory.episodes(case_id=case_id, limit=100)}
+
+
+@app.get("/api/memory/semantic")
+async def memory_semantic(q: str = Query(..., min_length=2), namespace: str | None = None) -> list[dict[str, Any]]:
+    return await svc.memory.recall(q, [namespace] if namespace else None, k=20)
+
+
+@app.get("/api/memory/episodes")
+async def memory_episodes(case_id: str | None = None, agent: str | None = None,
+                          limit: int = Query(50, le=500)) -> list[dict[str, Any]]:
+    return await svc.memory.episodes(case_id=case_id, agent=agent, limit=limit)
+
+
+@app.get("/api/memory/procedures")
+async def memory_procedures(skill: str | None = None) -> list[dict[str, Any]]:
+    return await svc.memory.procedures(skill)
+
+
+@app.get("/api/authority")
+async def authority() -> dict[str, list[str]]:
+    return {agent: sorted(actions) for agent, actions in AUTHORITY.items()}
 
 
 # ---------------------------------------------------------------- cases
@@ -215,6 +260,15 @@ async def skip_ahead(days: float = Query(7)) -> dict[str, Any]:
 async def track_task(request: Request) -> dict[str, Any]:
     """Cloud Scheduler -> Pub/Sub push target."""
     return {"results": await svc.tracker.run_due()}
+
+
+@app.post("/tasks/export")
+async def export_task(request: Request) -> dict[str, Any]:
+    """Cloud Scheduler -> Pub/Sub push target: copy new audit + episodic rows to BigQuery."""
+    s = get_settings()
+    if not s.analytics_dataset:
+        return {"skipped": "VAKRITI_ANALYTICS_DATASET is not set"}
+    return {"loaded": await BigQueryExporter(svc.repo, svc.memory, s.gcp_project, s.analytics_dataset).export()}
 
 
 # ---------------------------------------------------------------- WhatsApp webhook

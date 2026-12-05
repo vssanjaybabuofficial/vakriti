@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -49,3 +49,53 @@ class AuditEvent(Base):
     prev_hash: Mapped[str] = mapped_column(String(64))
     hash: Mapped[str] = mapped_column(String(64))
     note: Mapped[str | None] = mapped_column(Text)
+
+
+# ---------------------------------------------------------------- agent memory
+class SemanticFact(Base):
+    """Semantic memory, local backend: what the agents *know* (scheme facts, package rates, glossary, lessons).
+    In GCP these live in Firestore + Vertex AI Vector Search (app/memory/gcp.py)."""
+
+    __tablename__ = "memory_semantic"
+    __table_args__ = (UniqueConstraint("namespace", "key"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    namespace: Mapped[str] = mapped_column(String(32), index=True)  # scheme | package | hospital | glossary | lesson
+    key: Mapped[str] = mapped_column(String(128))
+    value: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    text: Mapped[str] = mapped_column(Text, default="")  # searchable description
+    embedding: Mapped[list[float] | None] = mapped_column(JSON)  # of key + text (local backend only)
+    source: Mapped[str] = mapped_column(String(64), default="seed")
+    confidence: Mapped[float] = mapped_column(Float, default=1.0)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class Episode(Base):
+    """Episodic memory: what *happened* — one row per harness step (agent, action, outcome, lesson)."""
+
+    __tablename__ = "memory_episodic"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    case_id: Mapped[str | None] = mapped_column(String(32), index=True)
+    agent: Mapped[str] = mapped_column(String(48), index=True)
+    action: Mapped[str] = mapped_column(String(64), index=True)
+    outcome: Mapped[str] = mapped_column(String(16))  # commit | degraded | escalate | human | denied
+    summary: Mapped[str] = mapped_column(Text, default="")
+    detail: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    trace_id: Mapped[str] = mapped_column(String(32), default="")
+    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Procedure(Base):
+    """Procedural memory: *how* to do something that worked before (e.g. a healed portal selector)."""
+
+    __tablename__ = "memory_procedural"
+    __table_args__ = (UniqueConstraint("skill", "trigger"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    skill: Mapped[str] = mapped_column(String(64), index=True)
+    trigger: Mapped[str] = mapped_column(String(128))
+    steps: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    successes: Mapped[int] = mapped_column(Integer, default=0)
+    failures: Mapped[int] = mapped_column(Integer, default=0)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
