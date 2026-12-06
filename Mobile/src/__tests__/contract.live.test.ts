@@ -94,10 +94,10 @@ function answerFor(reply: string): string {
   if (q.includes('hospital')) return 'Lakeside Heart Centre';
   if (q.includes('package') || q.includes('procedure')) return 'Cardiac CABG';
   if (q.includes('amount')) return '120000';
-  if (q.includes('district')) return 'North District';
+  if (q.includes('district')) return 'Chennai';
   if (q.includes('mobile')) return '9000000001';
   if (q.includes('name')) return 'Murugesan';
-  return 'North District';
+  return 'Chennai';
 }
 
 /** A small, valid JPEG (600x400, above the backend's 100 px "too small" limit). */

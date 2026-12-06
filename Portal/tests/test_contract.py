@@ -46,15 +46,15 @@ CONTRACT = {
 }
 
 VALID = {
-    "DHAS": {1: {"beneficiary_name": "Murugesan K", "ration_card_number": "DSRC12345678", "district": "North District",
+    "DHAS": {1: {"beneficiary_name": "Murugesan K", "ration_card_number": "DSRC12345678", "district": "Chennai",
                  "mobile": "9000000001"},
              2: {"hospital": "Riverside General Hospital", "package": "Angioplasty", "claim_amount": "85000"}},
     "DEP": {1: {"applicant_name": "Lakshmi Devi", "date_of_birth": "1955-04-12", "gender": "Female",
-                "district": "South District", "mobile": "9000000002"},
+                "district": "Chengalpattu", "mobile": "9000000002"},
             2: {"annual_family_income": "60000", "bank_account_number": "123456789012", "ifsc": "demo0001234",
                 "other_pension": "no"}},
     "DIC": {1: {"applicant_name": "Arun Kumar", "father_or_spouse_name": "Kumar S", "date_of_birth": "1990-01-01",
-                "address": "12 Lake Street, North Town", "district": "North District", "mobile": "9000000001"},
+                "address": "12 Lake Street, North Town", "district": "Chennai", "mobile": "9000000001"},
             2: {"annual_family_income": "90000", "income_source": "Agriculture", "purpose": "Scholarship",
                 "community": ""}},
 }
@@ -139,7 +139,7 @@ async def test_every_step_matches_contract(client: httpx.AsyncClient, code: str)
 async def test_select_options_match_contract(client: httpx.AsyncClient) -> None:
     await login(client)
     r = await client.get("/services/DHAS/apply")
-    for district in ("North District", "South District"):
+    for district in ("Chennai", "Chengalpattu"):
         assert f'<option value="{district}"' in r.text
     ref = await fill_draft(client, "DHAS")
     r = await client.get(f"/services/DHAS/apply?draft={ref}&step=2")

@@ -17,7 +17,7 @@ from app.docs.vault import Vault
 from app.rules.registry import SchemeRegistry
 from tests.conftest import start_server, stop_server
 
-FACTS = {"beneficiary_name": "Murugesan", "ration_card_number": "ABCD123456", "district": "North District",
+FACTS = {"beneficiary_name": "Murugesan", "ration_card_number": "ABCD123456", "district": "Chennai",
          "mobile": "9000000001", "hospital": "Lakeside Heart Centre", "package": "Cardiac CABG",
          "claim_amount": 120000.0}
 

@@ -54,7 +54,7 @@ fields:
     list: districts
     required: true
     label: {en: "District", ta: "மாவட்டம்", hi: "ज़िला"}
-    ask: {en: "Which district do you live in: North District or South District?", ta: "நீங்கள் எந்த மாவட்டம்: வடக்கு மாவட்டம் அல்லது தெற்கு மாவட்டம்?", hi: "आप किस ज़िले में रहते हैं: उत्तर ज़िला या दक्षिण ज़िला?"}
+    ask: {en: "Which district do you live in? For example Chennai, Chengalpattu or Madurai.", ta: "நீங்கள் எந்த மாவட்டத்தில் வசிக்கிறீர்கள்? உதாரணமாக சென்னை, செங்கல்பட்டு அல்லது மதுரை.", hi: "आप किस ज़िले में रहते हैं? जैसे चेन्नई, चेंगलपट्टू या मदुरै।"}
   - key: mobile
     type: phone
     required: true
@@ -134,9 +134,45 @@ lists:
     - Riverside General Hospital
     - Hillview Medical College Hospital
     - Lakeside Heart Centre
-  districts:
-    - North District
-    - South District
+  districts:  # Tamil Nadu; kept in step with app/rules/districts.py by tests/test_districts.py
+    - Ariyalur
+    - Chengalpattu
+    - Chennai
+    - Coimbatore
+    - Cuddalore
+    - Dharmapuri
+    - Dindigul
+    - Erode
+    - Kallakurichi
+    - Kancheepuram
+    - Kanniyakumari
+    - Karur
+    - Krishnagiri
+    - Madurai
+    - Mayiladuthurai
+    - Nagapattinam
+    - Namakkal
+    - Nilgiris
+    - Perambalur
+    - Pudukkottai
+    - Ramanathapuram
+    - Ranipet
+    - Salem
+    - Sivaganga
+    - Tenkasi
+    - Thanjavur
+    - Theni
+    - Thoothukudi
+    - Tiruchirappalli
+    - Tirunelveli
+    - Tirupathur
+    - Tiruppur
+    - Tiruvallur
+    - Tiruvannamalai
+    - Tiruvarur
+    - Vellore
+    - Viluppuram
+    - Virudhunagar
 
 maps:
   packages:

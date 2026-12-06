@@ -64,7 +64,7 @@ async def test_sse_flow_dhas_to_draft_job(api, services):
     assert again[-1][1]["message"]["id"] == ev[-1][1]["message"]["id"]
 
     answers = ["Murugesan", "ration card ABCD123456", "income is 90000", "Lakeside Heart Centre",
-               "Cardiac CABG", "120000", "North District"]
+               "Cardiac CABG", "120000", "Chennai"]
     seen_eligible = False
     for text in answers:
         ev = await say(api, h, conv["id"], text)

@@ -195,8 +195,8 @@ root_agent = Agent(
     model=_settings.pro_model,
     description="Vakriti Case Supervisor: tracks CSC welfare applications and answers district officers.",
     instruction="""You help district officers and CSC operators understand welfare applications filed through Vakriti.
-Use query_cases for counts and lists ("How many DHAS applications in North District are stuck for more than 30 days?"
--> query_cases(scheme="DHAS", district="North District", min_age_days=30)). Use case_timeline for details.
+Use query_cases for counts and lists ("How many DHAS applications in Chennai are stuck for more than 30 days?"
+-> query_cases(scheme="DHAS", district="Chennai", min_age_days=30)). Use case_timeline for details.
 Delegate eligibility questions to eligibility_agent and grievance drafting to grievance_agent.
 Never reveal Aadhaar numbers or OTPs. Be concise; use tables for lists.
 If a tool returns an error, say what is unavailable; never fill the gap with a guess.""",

@@ -225,6 +225,7 @@ time.**
 |---|---|
 | Voice doesn't hear you, or the room is noisy | Open the **Chat** tab and type the lines instead, one fact per line: "Patient per Murugesan. Ration card DSRC40578812." / "Income ninety thousand." / "Riverside General Hospital-la bypass surgery." / "Estimate one lakh ten thousand." It asks the next question each time. |
 | It asks for something you already said | Say it again, on its own. Combined sentences work better by voice than in chat. |
+| It asks which district | Say **"Chennai."** (Tamil: *"சென்னை"*). Murugesan's documents are from T. Nagar, Chennai. Any Tamil Nadu district works, and so do short forms like "Trichy" or "Kovai". It usually fills this in from the client's district, so you may not be asked. |
 | A reply takes more than 30 seconds | Keep talking: say the next line of your narration. If it takes more than a minute, type the line again in Chat. |
 | The draft is refused with "ration card is blurry" | The blurry file replaced the good one. Upload **01_ration_card.jpg** again, then ask for the draft again. |
 | A **Manual check needed** / hold panel appears | The app saw the same person or documents in another application. That's the fraud check working: say so. For a clean run, restart with `make pitch`. |
@@ -310,6 +311,6 @@ All in **Downloads › Vakriti mock documents**. They're fictional specimens, wa
 
 | Service | Person | Files |
 |---|---|---|
-| Health claim (the pitch) | Murugesan | `01_ration_card`, `02_aadhaar_masked`, `03_hospital_estimate`, `04_income_certificate`, and `05_ration_card_BLURRY_should_fail` (meant to be rejected) |
-| Elderly pension | Kamala, born 10-05-1961, income ₹60,000, account 30112345678, IFSC DEMO0001234 | `11_pension_aadhaar_Kamala`, `12_pension_age_proof_Kamala`, `13_pension_income_certificate_Kamala`, `14_pension_bank_passbook_Kamala` |
-| Income certificate | Arun, son of Murugesan, 12 Lake View Street, income ₹90,000 from farming | `21_certificate_aadhaar_Arun`, `01_ration_card` (Arun is on it), `22_certificate_address_proof`, `23_certificate_income_proof` |
+| Health claim (the pitch) | Murugesan, 12 Lake View Street, T. Nagar, **Chennai** | `01_ration_card`, `02_aadhaar_masked`, `03_hospital_estimate`, `04_income_certificate`, and `05_ration_card_BLURRY_should_fail` (meant to be rejected) |
+| Elderly pension | Kamala, T. Nagar, Chennai, born 10-05-1961, income ₹60,000, account 30112345678, IFSC DEMO0001234 | `11_pension_aadhaar_Kamala`, `12_pension_age_proof_Kamala`, `13_pension_income_certificate_Kamala`, `14_pension_bank_passbook_Kamala` |
+| Income certificate | Arun, son of Murugesan, 12 Lake View Street, T. Nagar, Chennai, income ₹90,000 from daily wages | `21_certificate_aadhaar_Arun`, `01_ration_card` (Arun is on it), `22_certificate_address_proof`, `23_certificate_income_proof` |

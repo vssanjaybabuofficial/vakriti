@@ -141,7 +141,7 @@ class Tracker:
 
     async def _escalate(self, case_id: str, case: Any, status: dict[str, Any], age: int) -> None:
         prompt = (f"ARN {case.arn}; scheme {case.scheme}; submitted {age} days ago; status '{status['text']}'; "
-                  f"beneficiary {case.facts.get('beneficiary_name', '')}; district {case.facts.get('district', 'North District')}.")
+                  f"beneficiary {case.facts.get('beneficiary_name', '')}; district {case.facts.get('district', 'Chennai')}.")
 
         async def act(attempt: int, feedback: list[str]) -> str:
             extra = ("\nYour previous draft was rejected: " + "; ".join(feedback)) if feedback else ""

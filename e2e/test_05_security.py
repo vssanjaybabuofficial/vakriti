@@ -169,7 +169,7 @@ def test_delegated_portal_session_is_draft_only(servers):
     page = browser.http.get("/services/DIC/apply")
     data = {"csrf_token": browser.csrf(page.text), "step": "1", "action": "save",
             "applicant_name": "Delegate Draft", "father_or_spouse_name": "Kumar S", "date_of_birth": "1990-01-01",
-            "address": "12 Lake Street, North Town", "district": "North District", "mobile": "9000000002"}
+            "address": "12 Lake Street, North Town", "district": "Chennai", "mobile": "9000000002"}
     r = browser.http.post("/services/DIC/apply", data=data)
     assert r.status_code == 303, r.text[:300]
     saved = browser.http.get(r.headers["location"])

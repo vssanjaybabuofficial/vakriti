@@ -81,7 +81,7 @@ export const CASES: CaseCard[] = [
   {
     id: "01JCSDHAS0000000000000A1", client_id: CLIENTS[0].id, client_name: CLIENTS[0].name, scheme: "DHAS", scheme_version: 1,
     status: "draft_saved", created_at: ago(60 * 30), updated_at: ago(42),
-    facts: { beneficiary_name: "Murugesan K", ration_card_number: "RC-DS-448812", district: "North District", mobile: "9000000001", hospital: "Riverside General Hospital", package: "Angioplasty", claim_amount: 90000, annual_family_income: 84000 },
+    facts: { beneficiary_name: "Murugesan K", ration_card_number: "RC-DS-448812", district: "Chennai", mobile: "9000000001", hospital: "Riverside General Hospital", package: "Angioplasty", claim_amount: 90000, annual_family_income: 84000 },
     decision: { outcome: "eligible", cited_rules: ["DHAS-R1", "DHAS-R2", "DHAS-R3", "DHAS-R4", "DHAS-R5"], failed_rules: [], missing_documents: [] },
     documents: [
       { id: "d1", doc_type: "ration_card", status: "verified", holder_name: "Murugesan K", issues: [] },
@@ -96,7 +96,7 @@ export const CASES: CaseCard[] = [
     id: "01JCSDEP00000000000000B2", client_id: CLIENTS[1].id, client_name: CLIENTS[1].name, scheme: "DEP", scheme_version: 2,
     status: "on_hold_review", created_at: ago(60 * 20), updated_at: ago(90),
     hold_reason: "Same bank passbook photo was used in another open case.",
-    facts: { applicant_name: "Lakshmi Ammal", date_of_birth: "1958-03-14", gender: "Female", district: "North District", annual_family_income: 54000, other_pension: "no" },
+    facts: { applicant_name: "Lakshmi Ammal", date_of_birth: "1958-03-14", gender: "Female", district: "Chennai", annual_family_income: 54000, other_pension: "no" },
     decision: { outcome: "eligible", cited_rules: ["DEP-R1", "DEP-R2", "DEP-R3", "DEP-R4"], failed_rules: [], missing_documents: [] },
     documents: [
       { id: "d5", doc_type: "aadhaar", status: "verified", holder_name: "Lakshmi Ammal", issues: [] },
@@ -108,7 +108,7 @@ export const CASES: CaseCard[] = [
   {
     id: "01JCSDIC00000000000000C3", client_id: CLIENTS[2].id, client_name: CLIENTS[2].name, scheme: "DIC", scheme_version: 1,
     status: "documents", created_at: ago(60 * 4), updated_at: ago(15),
-    facts: { applicant_name: "Sunita Devi", father_or_spouse_name: "Ramesh Kumar", address: "12, Lake Road, North District", purpose: "School admission" },
+    facts: { applicant_name: "Sunita Devi", father_or_spouse_name: "Ramesh Kumar", address: "12, Lake Road, Chennai", purpose: "School admission" },
     decision: { outcome: "needs_documents", cited_rules: ["DIC-R1", "DIC-R2"], failed_rules: [], missing_documents: ["income_proof", "address_proof"] },
     documents: [{ id: "d7", doc_type: "aadhaar", status: "verified", holder_name: "Sunita Devi", issues: [] }],
     risk: { score: 5, reasons: [] },
@@ -205,13 +205,13 @@ export const SCHEME_VERSIONS: SchemeVersions[] = [
 ];
 
 export const DISTRICTS = [
-  { id: "D-NORTH", name: "North District", state: "DS" },
-  { id: "D-SOUTH", name: "South District", state: "DS" },
+  { id: "D-NORTH", name: "Chennai", state: "DS" },
+  { id: "D-SOUTH", name: "Chengalpattu", state: "DS" },
 ];
 export const CSC_CENTRES = [
-  { id: "CSC-N-001", name: "North Market e-Sevai", district_id: "D-NORTH" },
-  { id: "CSC-N-002", name: "North Bus Stand e-Sevai", district_id: "D-NORTH" },
-  { id: "CSC-S-001", name: "South Bus Stand e-Sevai", district_id: "D-SOUTH" },
+  { id: "CSC-N-001", name: "T. Nagar e-Sevai", district_id: "D-NORTH" },
+  { id: "CSC-N-002", name: "Egmore e-Sevai", district_id: "D-NORTH" },
+  { id: "CSC-S-001", name: "Chengalpattu Bus Stand e-Sevai", district_id: "D-SOUTH" },
 ];
 
 export const AUDIT: AuditEvent[] = [

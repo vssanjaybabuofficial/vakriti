@@ -324,7 +324,7 @@ def csc_flow(ctx: BrowserContext, a: argparse.Namespace, shots: Path, watch: Con
     ration = f"RC{int(time.time() * 1000) % 100_000_000:08d}"
     answers = ["I need help with a hospital claim for heart surgery", "patient name is Murugesan",
                f"ration card {ration}", "income is 90000", "Lakeside Heart Centre", "Cardiac CABG", "120000",
-               "North District", phone]
+               "Chennai", phone]
     for text in answers:
         send_chat(page, text)
         if card_count(page, docs_title):

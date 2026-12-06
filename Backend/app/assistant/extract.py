@@ -8,6 +8,7 @@ import re
 from typing import Any
 
 from app.assistant.cases import NO, YES, normalize, parse_amount
+from app.rules.districts import find_district
 from app.rules.engine import Scheme
 
 _I = re.IGNORECASE
@@ -45,8 +46,6 @@ SOURCE_WORDS = {"farming": "Farming", "agriculture": "Farming", "daily wage": "D
 COMMUNITY = re.compile(r"\bcommunity\s*(?:is|:|-)?\s*([A-Za-z ]{2,40}?)(?=\s*(?:[,.;]|$))", _I)
 GENDER = {"male": "Male", "man": "Male", "female": "Female", "woman": "Female", "ஆண்": "Male", "பெண்": "Female",
           "पुरुष": "Male", "महिला": "Female"}
-DISTRICT = {"north": "North District", "south": "South District", "வடக்கு": "North District",
-            "தெற்கு": "South District", "उत्तर": "North District", "दक्षिण": "South District"}
 PENSION_NO = re.compile(r"\b(no other pension|not (?:receiving|getting) (?:any )?(?:other )?pension|"
                         r"no pension|don'?t get (?:any )?pension)\b", _I)
 PENSION_YES = re.compile(r"\b(already (?:get|receive|getting|receiving) (?:a |another |other )?pension|"
@@ -180,10 +179,8 @@ def extract(text: str, scheme: Scheme, pending: str | None = None) -> dict[str, 
         g = next((GENDER[w] for w in GENDER if w in low_words), None)
         if g:
             out["gender"] = g
-    if "district" in keys:
-        d = next((label for w, label in DISTRICT.items() if w in low_words or w in text), None)
-        if d:
-            out["district"] = d
+    if "district" in keys and (d := find_district(text)):
+        out["district"] = d
     if "other_pension" in keys:
         if PENSION_NO.search(text):
             out["other_pension"] = "no"

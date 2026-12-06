@@ -54,6 +54,10 @@ def _alembic_upgrade(url: str, stamp_baseline: bool) -> None:
     command.upgrade(cfg, "head")
 
 
+# Staff scoping units. D-NORTH / D-SOUTH are the original ids, kept because they are in issued tokens and Firebase claims.
+REFERENCE_DISTRICTS = (("D-NORTH", "Chennai"), ("D-SOUTH", "Chengalpattu"))
+REFERENCE_CENTRES = (("CSC-N-001", "T. Nagar e-Sevai", "D-NORTH"), ("CSC-S-001", "Chengalpattu Bus Stand e-Sevai", "D-SOUTH"))
+
 class Repo:
     def __init__(self, url: str):
         self.url = url
@@ -78,17 +82,23 @@ class Repo:
         await self.seed_reference()
 
     async def seed_reference(self) -> None:
-        """Fictional Demo State districts and CSC centres (contract section 1). Idempotent."""
+        """Districts and CSC centres staff are scoped to (contract section 1). Idempotent; it also renames rows
+        made before the move from the old North/South names. The ids stay: they are in issued tokens."""
         from app.store.entities import CscCentre, District
 
         async with self.sessions() as s:
-            for did, name in (("D-NORTH", "North District"), ("D-SOUTH", "South District")):
-                if await s.get(District, did) is None:
+            for did, name in REFERENCE_DISTRICTS:
+                row = await s.get(District, did)
+                if row is None:
                     s.add(District(id=did, name=name, state="DS"))
-            for cid, name, did in (("CSC-N-001", "North Market e-Sevai", "D-NORTH"),
-                                   ("CSC-S-001", "South Bus Stand e-Sevai", "D-SOUTH")):
-                if await s.get(CscCentre, cid) is None:
+                elif row.name != name:
+                    row.name = name
+            for cid, name, did in REFERENCE_CENTRES:
+                row = await s.get(CscCentre, cid)
+                if row is None:
                     s.add(CscCentre(id=cid, name=name, district_id=did))
+                elif row.name != name:
+                    row.name = name
             await s.commit()
 
     @property

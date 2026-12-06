@@ -92,7 +92,7 @@ def test_csc_whatsapp_import_to_dic_approval(servers):
     assert case["scheme"] == "DIC" and case["client_id"] == client["id"]
     assert f["applicant_name"] == NAME and f["annual_family_income"] == 80000 and f["date_of_birth"] == "1994-04-12"
     assert f["father_or_spouse_name"] == "Raman Selvam" and f["income_source"] == "Farming"
-    assert f["district"] == "North District" and f["mobile"] == phone and f["purpose"]
+    assert f["district"] == "Chennai" and f["mobile"] == phone and f["purpose"]
     assert {d["doc_type"] for d in case["documents"]} >= {"aadhaar", "ration_card"}
     after = op.ok("GET", f"/api/imports/{imp['id']}")
     assert after["case_id"] == case_id and all(i["applied"] for i in after["items"] if i["id"] in res["applied"])

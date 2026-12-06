@@ -34,7 +34,7 @@ describe('worst-case data', () => {
         proposal_id: 'P',
         scheme: 'DIC',
         fields: [
-          { key: 'address', label: 'Address', value: 'No.12/4B, Thiruvalluvar Salai, Near Old Bus Stand, Ward 23, North District, Demo State 600001' },
+          { key: 'address', label: 'Address', value: 'No.12/4B, Thiruvalluvar Salai, Near Old Bus Stand, Ward 23, Chennai, Demo State 600001' },
           { key: 'applicant_name', label: 'Applicant Name', value: 'அருள்மொழிவர்மன் சுந்தரமூர்த்தி இராஜேந்திரசோழன்' },
           { key: 'community', label: 'Community', value: '' },
         ],

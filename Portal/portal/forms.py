@@ -11,7 +11,47 @@ import unicodedata
 from dataclasses import dataclass, field
 from datetime import date
 
-DISTRICTS = ["North District", "South District"]
+# The 38 districts the schemes accept; the same list as Vakriti's Backend/app/rules/districts.py (contract section 2).
+DISTRICTS = [
+    "Ariyalur",
+    "Chengalpattu",
+    "Chennai",
+    "Coimbatore",
+    "Cuddalore",
+    "Dharmapuri",
+    "Dindigul",
+    "Erode",
+    "Kallakurichi",
+    "Kancheepuram",
+    "Kanniyakumari",
+    "Karur",
+    "Krishnagiri",
+    "Madurai",
+    "Mayiladuthurai",
+    "Nagapattinam",
+    "Namakkal",
+    "Nilgiris",
+    "Perambalur",
+    "Pudukkottai",
+    "Ramanathapuram",
+    "Ranipet",
+    "Salem",
+    "Sivaganga",
+    "Tenkasi",
+    "Thanjavur",
+    "Theni",
+    "Thoothukudi",
+    "Tiruchirappalli",
+    "Tirunelveli",
+    "Tirupathur",
+    "Tiruppur",
+    "Tiruvallur",
+    "Tiruvannamalai",
+    "Tiruvarur",
+    "Vellore",
+    "Viluppuram",
+    "Virudhunagar",
+]
 HOSPITALS = ["Riverside General Hospital", "Hillview Medical College Hospital", "Lakeside Heart Centre"]
 PACKAGES: dict[str, int] = {
     "Cardiac CABG": 120000,

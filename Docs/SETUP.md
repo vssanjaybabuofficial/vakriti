@@ -113,7 +113,7 @@ Checks that need no phone: `make mobile-verify` (types, lint, tests and an Andro
 |---|---|---|
 | `admin@demo.local` | platform_admin | Everything |
 | `officer.north@demo.local` | district_officer | `D-NORTH` |
-| `op1@demo.local` | csc_operator | `CSC-N-001` (North Market e-Sevai) |
+| `op1@demo.local` | csc_operator | `CSC-N-001` (T. Nagar e-Sevai) |
 | `+919000000001` | citizen | Own cases (mobile app) |
 
 The step-up code for sensitive actions is **`123456`** in dev auth.

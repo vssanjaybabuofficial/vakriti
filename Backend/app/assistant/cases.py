@@ -10,6 +10,7 @@ from sqlalchemy import select
 
 from app.agents.supervisor import CaseStatus, can_transition
 from app.events import bus
+from app.rules.districts import district_synonyms
 from app.rules.engine import Outcome, Scheme, evaluate, parse_date
 from app.store.entities import Client, District, FactSource, PortalDraft
 from app.store.models import Case
@@ -48,7 +49,7 @@ def _match_option(value: str, options: list[str], synonyms: dict[str, str] | Non
     for key, target in (synonyms or {}).items():
         if key.lower() in v and target in options:
             return target
-    for o in options:  # "riverside" -> "Riverside General Hospital"; "north" -> "North District"
+    for o in options:  # "riverside" -> "Riverside General Hospital"; "chennai district" -> "Chennai"
         first = o.lower().split()[0]
         if len(first) > 3 and first in v.split():
             return o
@@ -82,6 +83,8 @@ def normalize(scheme: Scheme, key: str, value: Any) -> tuple[Any, str | None]:
         return (digits, None) if len(digits) == 10 and digits[0] in "6789" else (None, f"{key} needs 10 digits")
     if kind == "enum":
         synonyms = (scheme.intake_hints.get("synonyms") or {}).get(key) or {}
+        if f.get("list") == "districts":  # "Trichy", "சென்னை", "चेन्नई" -> the canonical district
+            synonyms = {**district_synonyms(), **synonyms}
         if f.get("list"):
             options = list(scheme.lists.get(f["list"], []))
         elif f.get("map"):

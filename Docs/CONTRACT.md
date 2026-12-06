@@ -32,8 +32,8 @@ Every API call sends `Authorization: Bearer <token>`. The backend accepts two ki
 
 ### Seed data (backend, local)
 
-- **Districts:** `D-NORTH` "North District", `D-SOUTH` "South District".
-- **CSC centres:** `CSC-N-001` "North Market e-Sevai" (D-NORTH), `CSC-S-001` "South Bus Stand e-Sevai" (D-SOUTH).
+- **Districts:** `D-NORTH` "Chennai", `D-SOUTH` "Chengalpattu" (staff scoping units; the ids predate the names and stay because they are in issued tokens).
+- **CSC centres:** `CSC-N-001` "T. Nagar e-Sevai" (D-NORTH), `CSC-S-001` "Chengalpattu Bus Stand e-Sevai" (D-SOUTH).
 
 **Demo accounts,** created through dev login on demand:
 
@@ -108,7 +108,7 @@ The Portal must render these exact field `name`s, `id="f-<name>"` and `<label fo
 
 **Upload limit:** each file must be 200 KB or less and in PDF, JPEG or PNG. Larger files get an error in `#form-error`.
 
-**Districts** (select options): "North District", "South District". **Hospitals** (DHAS): "Riverside General Hospital", "Hillview Medical College Hospital", "Lakeside Heart Centre". **Packages:**
+**Districts** (select options): the 38 districts of Tamil Nadu, "Ariyalur" to "Virudhunagar", exactly as listed in `Backend/app/rules/districts.py` and `Portal/portal/forms.py`. **Hospitals** (DHAS): "Riverside General Hospital", "Hillview Medical College Hospital", "Lakeside Heart Centre". **Packages:**
 
 | Package | Rate (Rs) |
 |---|---|

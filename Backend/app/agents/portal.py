@@ -302,7 +302,7 @@ class CmchisPortalAgent:
         return {
             "beneficiary_name": str(f.get("beneficiary_name", "")),
             "ration_card_number": str(f.get("ration_card_number", "")),
-            "district": str(f.get("district", "North District")),
+            "district": str(f.get("district", "Chennai")),
             "mobile": str(f.get("phone", "9000000000")),
             "hospital": str(f.get("hospital", "")),
             "package": str(f.get("package", "")),

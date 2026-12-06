@@ -21,7 +21,7 @@ export const WORST_CASES: CaseCard[] = [
     id: "01JCSWORST0000000000000001", client_id: "W1", client_name: LONG_TA, scheme: "DHAS", status: "on_hold_review",
     hold_reason: LONG_REASON, created_at: F.ago(60), updated_at: F.ago(3),
     facts: {
-      beneficiary_name: LONG_TA, ration_card_number: "RC-DS-4488120000000000077", district: "North District", mobile: "9000000101",
+      beneficiary_name: LONG_TA, ration_card_number: "RC-DS-4488120000000000077", district: "Chennai", mobile: "9000000101",
       hospital: "Hillview Medical College Hospital", package: "Cardiac CABG", claim_amount: 12345678, annual_family_income: 0,
     },
     decision: { outcome: "ineligible", cited_rules: ["DHAS-R1", "DHAS-R2"], failed_rules: [{ id: "DHAS-R6-CLAIM-WITHIN-PACKAGE-RATE", text: "Claim amount must not be more than the package rate (Cardiac CABG: ₹1,20,000)" }, "DHAS-R3"], missing_documents: ["hospital_estimate", "income_certificate", "affidavit"] },
@@ -39,7 +39,7 @@ export const WORST_CASES: CaseCard[] = [
   },
   {
     id: "01JCSWORST0000000000000003", client_id: "W3", client_name: LONG_HI, scheme: "DIC", status: "draft_saved", created_at: F.ago(60 * 24 * 30),
-    facts: { applicant_name: LONG_HI, address: "Flat 1204, Tower B-7, Sri Venkateswara Residency Phase III, 4th Cross, Lake View Extension, near Old Bus Stand, South District 600 000" },
+    facts: { applicant_name: LONG_HI, address: "Flat 1204, Tower B-7, Sri Venkateswara Residency Phase III, 4th Cross, Lake View Extension, near Old Bus Stand, Chengalpattu 600 000" },
     decision: { outcome: "eligible", cited_rules: ["DIC-R1", "DIC-R2", "DIC-R3", "DIC-R4", "DIC-R5", "DIC-R6", "DIC-R7", "DIC-R8"], failed_rules: [], missing_documents: [] },
     documents: [], risk: { score: 0, reasons: [] },
     portal_draft: { draft_ref: "DRF-8K2M4Q1Z", arn: null, status: "draft", portal_url: "/my" },

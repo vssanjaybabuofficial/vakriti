@@ -32,7 +32,7 @@ async def test_upgrade_head_on_empty_sqlite(tmp_path):
             "portal_drafts", "proposals", "hitl_requests", "scheme_versions", "policies", "policy_chunks",
             "whatsapp_imports", "flags", "account_blocks", "usage_counters", "devices", "notifications",
             "jobs", "consents", "fact_sources", "districts", "csc_centres", "alembic_version"} <= tables
-    assert con.execute("select version_num from alembic_version").fetchone()[0] == "0002_vakriti2"
+    assert con.execute("select version_num from alembic_version").fetchone()[0] == "0003_tn_districts"
     assert {r[0] for r in con.execute("select id from districts")} == {"D-NORTH", "D-SOUTH"}
     assert con.execute("select district_id from csc_centres where id='CSC-N-001'").fetchone()[0] == "D-NORTH"
     con.close()

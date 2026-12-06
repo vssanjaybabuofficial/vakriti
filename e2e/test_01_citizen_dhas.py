@@ -50,7 +50,7 @@ def test_citizen_dhas_claim_to_completed(servers):
     elig = cards(ev, "eligibility")
     # ... and the assistant follows up on the one detail still missing
     assert "district" in reply(ev).lower(), reply(ev)
-    ev = citizen.say(conv["id"], "North District")
+    ev = citizen.say(conv["id"], "Chennai")
     assert elig and elig[0]["data"]["outcome"] == "eligible", reply(ev)
     assert {"R-303", "R-306"} <= set(elig[0]["data"]["cited_rules"])
     assert cards(ev, "documents_needed"), reply(ev)

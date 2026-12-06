@@ -22,7 +22,7 @@ from tests.conftest import hdr, login
 
 DHAS_FACTS = {"beneficiary_name": "Murugesan", "ration_card_number": "ABCD123456", "annual_family_income": 90000,
               "hospital": "Lakeside Heart Centre", "package": "Cardiac CABG", "claim_amount": 120000,
-              "district": "North District", "mobile": "9000000001"}
+              "district": "Chennai", "mobile": "9000000001"}
 
 
 def png(seed: int = 0) -> bytes:

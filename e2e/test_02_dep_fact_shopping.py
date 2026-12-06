@@ -28,7 +28,7 @@ def test_dep_fact_shopping_hold_and_clearance(servers):
     # ---- age 55: the rules decide "ineligible" and say which rule failed
     ev = op.say(conv["id"], f"She wants the elderly pension. Applicant name is Selvi Arumugam, date of birth "
                             f"{_dob(55)}, female, income is 60000, no other pension, account number 123456789012, "
-                            "IFSC ABCD0123456, North District.")
+                            "IFSC ABCD0123456, Chennai.")
     elig = cards(ev, "eligibility")
     assert elig, reply(ev)
     assert elig[-1]["data"]["outcome"] == "ineligible", elig
