@@ -22,7 +22,10 @@ COPY Backend/pyproject.toml Backend/uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 # Chromium for the draft-only portal agent (worker). Installed as root, readable by everyone.
-RUN playwright install --with-deps chromium && chmod -R a+rX /ms-playwright
+# Playwright's bundled Node needs libatomic1 just to start, before --with-deps can install the browser's libraries;
+# the slim base image doesn't ship it.
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 && rm -rf /var/lib/apt/lists/* \
+    && playwright install --with-deps chromium && chmod -R a+rX /ms-playwright
 
 COPY Backend/app ./app
 COPY Backend/src ./src
