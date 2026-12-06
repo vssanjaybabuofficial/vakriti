@@ -210,7 +210,7 @@ def shot(page: Page, shots: Path, name: str) -> None:
 
 
 def demo_login(page: Page, web: str, role: str) -> None:
-    page.goto(f"{web}/login")
+    page.goto(f"{web}/login?as=staff")  # the page opens on the Citizen tab by default
     page.locator(f'input[name="role"][value="{role}"]').check()
     page.get_by_role("button", name=tr("login.continue")).click()
     area = "/csc/" if role == "csc_operator" else "/officer/"
@@ -342,7 +342,8 @@ def csc_flow(ctx: BrowserContext, a: argparse.Namespace, shots: Path, watch: Con
         page.locator("#doc-type").select_option(doc)
         page.locator("#doc-file").set_input_files({"name": f"{doc}.png", "mimeType": "image/png", "buffer": png_bytes(color)})
         with page.expect_response(lambda r: f"/api/cases/{case_id}/documents" in r.url, timeout=60_000) as res:
-            page.get_by_role("button", name=tr("docs.upload")).click()
+            # scoped: the chat's documents card has its own "Upload and check" button per document
+            page.get_by_role("region", name=tr("docs.title")).get_by_role("button", name=tr("docs.upload")).click()
         if not res.value.ok:
             raise AssertionError(f"upload {doc}: HTTP {res.value.status} {res.value.text()[:200]}")
         status = res.value.json().get("status")
@@ -608,7 +609,7 @@ def officer_flow(ctx: BrowserContext, a: argparse.Namespace, shots: Path, watch:
 def raise_flag(a: argparse.Namespace) -> dict[str, str]:
     """A test operator files a case and sends a prompt-injection message: the backend raises a flag in D-NORTH."""
     stamp = int(time.time())
-    token = http_json(f"{a.api}/api/dev/login", {"role": "csc_operator", "email": "smoke.flagger@demo.local",
+    token = http_json(f"{a.api}/api/dev/login", {"role": "csc_operator", "email": f"smoke.flagger.{stamp}@demo.local",
                                                  "name": "Smoke Flagger", "csc_id": "CSC-N-001",
                                                  "district_id": "D-NORTH"})["token"]
     client_name = f"Smoke Flagged {stamp % 100000}"
