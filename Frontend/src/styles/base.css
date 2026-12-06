@@ -70,7 +70,14 @@ table { font-variant-numeric: tabular-nums; }
   padding: var(--space-4) var(--space-3);
 }
 .sidenav-brand { padding: var(--space-1) var(--space-2) var(--space-2); }
-.sidenav-nav { flex: 1; display: flex; flex-direction: column; gap: var(--space-4); }
+.sidenav-nav { flex: 1; display: flex; flex-direction: column; gap: var(--space-4); position: relative; }
+/* The active item's background is one shared element that moves between items (AppShell useNavIndicator). */
+.nav-hl {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 0; opacity: 0; pointer-events: none;
+  border-radius: var(--radius-sm); background: var(--color-primary-tint-strong);
+}
+.hl-ready > .nav-hl { transition: transform 340ms var(--ease-out), height 340ms var(--ease-out), opacity var(--dur-fast) linear; }
+.nav-group { position: relative; z-index: 1; }
 .nav-group ul { display: flex; flex-direction: column; gap: 2px; }
 .nav-group-label {
   display: flex; align-items: center; gap: var(--space-1);
@@ -86,7 +93,7 @@ table { font-variant-numeric: tabular-nums; }
 }
 .nav-item:hover { background: rgba(15, 95, 92, 0.07); color: var(--color-ink); text-decoration: none; }
 .nav-item.active, .nav-item[aria-current="page"] {
-  background: var(--color-primary-tint-strong); color: var(--color-primary-press); font-weight: var(--weight-bold);
+  background: transparent; color: var(--color-primary-press); font-weight: var(--weight-bold);
 }
 .nav-item svg { flex: none; }
 .nav-label { flex: 1; min-width: 0; }

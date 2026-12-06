@@ -14,6 +14,7 @@ import "@fontsource/noto-sans-devanagari/600.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/components.css";
+import "./styles/motion.css";
 import "./i18n";
 import { ApiError } from "./api/http";
 import { AuthProvider } from "./auth/AuthContext";

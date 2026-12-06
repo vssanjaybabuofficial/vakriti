@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -14,11 +14,40 @@ import { OfflineBanner } from "./OfflineBanner";
 
 interface NavItem { to: string; label: string; icon: LucideIcon; badge?: number }
 
+/**
+ * One highlight behind the active menu item that glides to the new item on navigation, so the eye follows where
+ * you went. Measured from the DOM (works with any router); re-measured when labels re-wrap (language change, resize).
+ */
+function useNavIndicator(path: string) {
+  const nav = useRef<HTMLElement>(null);
+  const hl = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const box = nav.current, bar = hl.current;
+    if (!box || !bar) return;
+    const place = () => {
+      const active = box.querySelector<HTMLElement>(".nav-item.active");
+      if (!active) { bar.style.opacity = "0"; return; }
+      const top = active.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+      bar.style.transform = `translateY(${top}px)`;
+      bar.style.height = `${active.offsetHeight}px`;
+      bar.style.opacity = "1";
+    };
+    place();
+    // first placement is instant; only later moves glide
+    const id = requestAnimationFrame(() => box.classList.add("hl-ready"));
+    const ro = new ResizeObserver(place);
+    ro.observe(box);
+    return () => { cancelAnimationFrame(id); ro.disconnect(); };
+  }, [path]);
+  return { nav, hl };
+}
+
 export default function AppShell({ area }: { area: "citizen" | "csc" | "officer" }) {
   const { t } = useTranslation();
   const { me, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const location = useLocation();
+  const indicator = useNavIndicator(location.pathname);
   const menuBtn = useRef<HTMLButtonElement>(null);
 
   const notifications = useQuery({ queryKey: ["notifications"], queryFn: () => api.notifications(), enabled: area !== "officer", refetchInterval: 60_000 });
@@ -106,7 +135,8 @@ export default function AppShell({ area }: { area: "citizen" | "csc" | "officer"
         <div className="sidenav-brand">
           <Brand area={areaLabel} />
         </div>
-        <nav className="sidenav-nav">
+        <nav className="sidenav-nav" ref={indicator.nav}>
+          <span className="nav-hl" ref={indicator.hl} aria-hidden />
           {groups.map((g, gi) => (
             <div key={gi} className="nav-group">
               {g.label && (

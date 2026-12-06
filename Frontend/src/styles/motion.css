@@ -1,0 +1,116 @@
+/*
+ * Motion. Operate-mode rules: motion explains a change, it never makes anyone wait.
+ *
+ * Focal moment: the assistant at work. Live messages settle in, assistant cards are written top to bottom, a
+ * finished step ticks into place, and the undo bar drops in while its amber timer drains.
+ * Continuity: the menu highlight glides to the new item (base.css .nav-hl), tab underlines grow, pages settle.
+ * Feedback: presses, hovers and checks answer within 150 ms.
+ *
+ * Only transform, opacity and clip-path move. Every spatial keyframe sits under
+ * `prefers-reduced-motion: no-preference`; the reduced path keeps short fades so state changes still read.
+ */
+:root {
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --dur-enter: 240ms;
+  --dur-write: 360ms;
+}
+
+/* ---------- Feedback ---------- */
+.btn:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
+a.list-row .list-chevron { transition: transform var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+a.list-row:hover .list-chevron { transform: translateX(3px); color: var(--color-primary); }
+.consent-opt, .chip-btn, .lang-btn, .suggestion, .seg, .tab, .icon-btn {
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.check input, .consent-opt input, .choice input { transition: transform var(--dur-fast) var(--ease-out); }
+.check input:active, .consent-opt input:active, .choice input:active { transform: scale(0.9); }
+
+/* ---------- Tabs: the underline grows from the middle of the chosen tab ---------- */
+.tab { position: relative; border-bottom-color: transparent !important; }
+.tab::after {
+  content: ""; position: absolute; left: var(--space-2); right: var(--space-2); bottom: -1px; height: 3px;
+  border-radius: 3px 3px 0 0; background: var(--color-primary);
+  transform: scaleX(0); transition: transform var(--dur-base) var(--ease-out);
+}
+.tab[aria-selected="true"]::after { transform: scaleX(1); }
+
+/* ---------- Keyframes ---------- */
+@keyframes settle { from { opacity: 0; transform: translateY(6px); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes msg-in-left { from { opacity: 0; transform: translate(-6px, 8px); } }
+@keyframes msg-in-right { from { opacity: 0; transform: translate(6px, 8px); } }
+/* an assistant card is written top to bottom, like a form being filled in */
+@keyframes card-write {
+  from { clip-path: inset(0 0 100% 0 round var(--radius-md)); opacity: 0.4; }
+  to { clip-path: inset(0 0 0 0 round var(--radius-md)); opacity: 1; }
+}
+@keyframes tick { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes chip-in { from { opacity: 0; transform: translateY(4px) scale(0.96); } }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-12px) scale(0.99); } }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(232, 163, 61, 0.55); } 100% { box-shadow: 0 0 0 7px rgba(232, 163, 61, 0); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes notice-in { from { opacity: 0; transform: translateY(-4px); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* pages settle in: one element, once per navigation */
+  .page { animation: settle 280ms var(--ease-out) backwards; }
+
+  /* live chat turn only (history and the persisted copy of a turn do not replay) */
+  .msg-turn.msg-user { animation: msg-in-right var(--dur-enter) var(--ease-out) backwards; }
+  .msg-turn.msg-assistant { animation: msg-in-left var(--dur-enter) var(--ease-out) 60ms backwards; }
+  .msg-turn .chat-card { animation: card-write var(--dur-write) var(--ease-out) backwards; }
+  .msg-turn .tool-chip { animation: chip-in 200ms var(--ease-out) backwards; }
+  .tool-done > svg, .tool-failed > svg, .tool-human > svg { animation: tick 320ms var(--ease-out) backwards; }
+
+  /* undo drops in; SidePanels drains the amber bar with scaleX each tick */
+  .undo-bar { animation: drop-in 300ms var(--ease-out) backwards; }
+  /* a running step in the activity timeline breathes */
+  .tl-dot.run { animation: ring 1.4s var(--ease-out) infinite; }
+
+  /* charts grow from their axis, so magnitude reads as length */
+  .barlist-bar { transform-origin: left center; animation: grow-x 560ms var(--ease-out) backwards; }
+  .barlist-row:nth-child(2) .barlist-bar { animation-delay: 40ms; }
+  .barlist-row:nth-child(3) .barlist-bar { animation-delay: 80ms; }
+  .barlist-row:nth-child(n + 4) .barlist-bar { animation-delay: 120ms; }
+  /* the number lands after its bar, so it never floats past a half-grown bar */
+  .barlist-value, .colchart .val { animation: fade-in 200ms linear 420ms backwards; }
+  .colchart .bar { transform-box: fill-box; transform-origin: 50% 100%; animation: grow-y 560ms var(--ease-out) backwards; }
+
+  /* things that ask for attention arrive rather than appear */
+  .notice, .chat-error, .hitl, .readback, .hold-panel { animation: notice-in var(--dur-enter) var(--ease-out) backwards; }
+  .stepper li.done .stepper-dot svg, .ok-line svg { animation: tick 320ms var(--ease-out) backwards; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page, .msg-turn, .msg-turn .chat-card, .undo-bar, .notice { animation: fade-in 160ms linear backwards; }
+  .tab::after { transition: none; }
+  .btn:active:not(:disabled) { transform: none; }
+  a.list-row:hover .list-chevron { transform: none; }
+}
+
+/* ---------- Dialogs: open and close, exit quicker than entry ---------- */
+.dialog[open] { animation: none; }
+.dialog {
+  opacity: 0; transform: translateY(8px) scale(0.98);
+  transition: opacity 140ms var(--ease-in), transform 140ms var(--ease-in), overlay 140ms allow-discrete, display 140ms allow-discrete;
+}
+.dialog[open] { opacity: 1; transform: none; transition-duration: var(--dur-enter); transition-timing-function: var(--ease-out); }
+@starting-style { .dialog[open] { opacity: 0; transform: translateY(8px) scale(0.98); } }
+.dialog::backdrop { transition: background-color var(--dur-enter) var(--ease-out), overlay var(--dur-enter) allow-discrete, display var(--dur-enter) allow-discrete; }
+@starting-style { .dialog[open]::backdrop { background-color: rgba(27, 31, 35, 0); } }
+@media (max-width: 600px) {
+  /* bottom sheet on phones: rises from the edge */
+  .dialog { transform: translateY(24px); }
+  @starting-style { .dialog[open] { transform: translateY(24px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog, .dialog[open] { transform: none; }
+  @starting-style { .dialog[open] { transform: none; } }
+}
+
+/* ---------- Phone menu: the scrim fades with the sheet ---------- */
+@media (max-width: 900px) {
+  .nav-open .scrim { animation: fade-in var(--dur-base) linear backwards; }
+}

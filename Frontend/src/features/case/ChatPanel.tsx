@@ -163,9 +163,9 @@ export function ChatPanel({ chat }: { chat: Chat }) {
                 {turn && (
                   <>
                     {!list.some((m) => m.role === "user" && m.text === turn.userText && turn.done) && (
-                      <li className="msg msg-user"><div className="bubble">{turn.userText}</div></li>
+                      <li className="msg msg-user msg-turn"><div className="bubble">{turn.userText}</div></li>
                     )}
-                    <li className="msg msg-assistant" aria-busy={busy}>
+                    <li className="msg msg-assistant msg-turn" aria-busy={busy}>
                       <ToolChips tools={turn.tools} />
                       {turn.text ? <div className="bubble">{turn.text}{busy && <span className="caret" aria-hidden />}</div> : busy && <div className="bubble bubble-typing"><span className="dot-pulse" aria-hidden /><span>{t("chat.thinking")}</span></div>}
                       {turn.cards.map((c, i) => <ChatCardView key={i} card={c} />)}

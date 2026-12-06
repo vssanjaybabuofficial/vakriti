@@ -239,7 +239,7 @@ export function UndoBar({ undo, onEnd }: { undo: CaseEventsState["undo"]; onEnd:
         <p className="small" aria-live="off">{t("undo.seconds", { count: secs })}</p>
       </div>
       <Button icon={Undo2} loading={doUndo.isPending} onClick={() => doUndo.mutate(undo.proposalId)}>{t("undo.undo")}</Button>
-      <span className="undo-track" aria-hidden><span style={{ width: `${(left / undo.seconds) * 100}%` }} /></span>
+      <span className="undo-track" aria-hidden><span style={{ transform: `scaleX(${left / undo.seconds})` }} /></span>
       {doUndo.isError && <p className="field-error">{errorMessage(doUndo.error, t("undo.failed"))}</p>}
     </div>
   );
