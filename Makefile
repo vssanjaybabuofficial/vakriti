@@ -1,6 +1,7 @@
 # Vakriti 2.0: one Makefile for the whole repo.
 #   make setup     install everything (Python for Backend + Portal, npm for web + mobile, Chromium)
 #   make dev       run portal :8090, API :8080 and web :5173 (Ctrl+C stops all)
+#   make pitch     the same on a fresh, empty demo database each run (for demos and rehearsals)
 #   make test      backend, portal, web and mobile tests
 #   make lint      ruff (Backend, Portal), eslint (web), expo lint + tsc (mobile)
 #   make e2e       the cross-app end-to-end suite in e2e/ (Backend venv; starts its own servers)
@@ -12,12 +13,12 @@ BACKEND_PY ?= Backend/.venv/bin/python
 E2E_ARGS ?=
 
 .PHONY: help setup setup-backend setup-portal setup-web setup-mobile dev \
-        test test-backend test-portal test-web test-mobile \
+        pitch test test-backend test-portal test-web test-mobile \
         lint lint-backend lint-portal lint-web lint-mobile \
         build-web mobile-verify migrate check-scripts bootstrap deploy e2e web-smoke mobile-live
 
 help:
-	@echo "make setup | dev | test | lint | build-web | mobile-verify | migrate | check-scripts"
+	@echo "make setup | dev | pitch | test | lint | build-web | mobile-verify | migrate | check-scripts"
 	@echo "make e2e | web-smoke | mobile-live   (live suites; see Docs/EVALS.md)"
 	@echo "make bootstrap PROJECT_ID=... | make deploy PROJECT_ID=...   (Google Cloud; see Docs/DEPLOY.md)"
 
@@ -40,6 +41,13 @@ setup-mobile:
 # ------------------------------------------------------------------ run
 dev:
 	UV="$(UV)" ./dev.sh
+
+# Demos and rehearsals: start from empty data every time, in separate files (Backend/pitch.db, Portal/pitch.db), so
+# your normal dev data is untouched and earlier rehearsals can't trip the duplicate-beneficiary/document checks.
+pitch:
+	rm -f Backend/pitch.db Portal/pitch.db
+	VAKRITI_DATABASE_URL=sqlite+aiosqlite:///./pitch.db PORTAL_DATABASE_URL=sqlite+aiosqlite:///./pitch.db \
+	  UV="$(UV)" ./dev.sh
 
 migrate:
 	cd Backend && $(UV) run python infra/migrate.py
