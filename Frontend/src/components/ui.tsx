@@ -61,7 +61,8 @@ export function Badge({ tone = "neutral", children, icon, title }: { tone?: Tone
   );
 }
 
-export function Card({ title, icon: Icon, actions, children, className, as: Tag = "section", headingLevel = 2, id }: {
+/** `icon` is accepted for compatibility but not drawn: panel headings read as text, like a ledger, not icon + label. */
+export function Card({ title, actions, children, className, as: Tag = "section", headingLevel = 2, id }: {
   title?: ReactNode; icon?: LucideIcon; actions?: ReactNode; children: ReactNode; className?: string;
   as?: "section" | "div" | "article"; headingLevel?: 2 | 3; id?: string;
 }) {
@@ -73,7 +74,6 @@ export function Card({ title, icon: Icon, actions, children, className, as: Tag 
         <header className="card-head">
           {title && (
             <H className="card-title" id={hid}>
-              {Icon && <Icon aria-hidden size={20} />}
               <span>{title}</span>
             </H>
           )}

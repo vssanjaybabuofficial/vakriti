@@ -50,7 +50,7 @@ export default function TodayPage() {
 }
 
 function Count({ n }: { n: number }) {
-  return <span className="count-pill">{n > 999 ? "999+" : n}</span>;
+  return <span className={`count-pill${n === 0 ? " count-pill-zero" : ""}`}>{n > 999 ? "999+" : n}</span>;
 }
 
 function CaseList({ cases, variant }: { cases: CaseListItem[]; variant: "draft" | "hold" }) {

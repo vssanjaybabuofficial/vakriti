@@ -58,6 +58,7 @@
   margin-left: var(--space-2); border-radius: var(--radius-pill); background: var(--color-surface-2);
   font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--color-ink); font-variant-numeric: tabular-nums; vertical-align: middle;
 }
+.count-pill-zero { background: transparent; color: var(--color-muted); font-weight: var(--weight-medium); box-shadow: inset 0 0 0 1px var(--color-line); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .rule-chip {
   display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-sm);
@@ -229,6 +230,15 @@ select.input { appearance: none; padding-right: 40px; background-image: url("dat
 .empty-body { color: var(--color-muted); max-width: 52ch; }
 .empty-action { margin-top: var(--space-2); }
 .empty-error .empty-icon { color: var(--color-danger); }
+/* Inside a panel, "nothing here" is a quiet inset line, not a centred icon poster. Errors keep their icon. */
+.card .empty:not(.empty-error) {
+  align-items: flex-start; text-align: left; gap: 2px; padding: var(--space-3) var(--space-4);
+  background: var(--color-bg); border-radius: var(--radius-sm);
+}
+.card .empty:not(.empty-error) .empty-icon { display: none; }
+.card .empty:not(.empty-error) .empty-title { font-size: var(--text-md); font-weight: var(--weight-medium); color: var(--color-ink); }
+.card .empty:not(.empty-error) .empty-body { font-size: var(--text-sm); }
+.card .empty:not(.empty-error) .empty-action { margin-top: var(--space-2); }
 
 .skeleton { display: flex; flex-direction: column; gap: var(--space-3); }
 .skeleton-item {
@@ -496,6 +506,8 @@ textarea.composer-input { min-height: var(--target-min); max-height: 160px; resi
 .stat-label { font-size: var(--text-sm); color: var(--color-muted); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
 .stat-value { font-size: var(--text-2xl); font-weight: var(--weight-bold); line-height: 1.2; margin-top: var(--space-1); }
 .stat-note { font-size: var(--text-xs); color: var(--color-muted); margin-top: 2px; }
+.stat-value { font-variant-numeric: tabular-nums; }
+.stat-value-idle { color: var(--color-muted); font-weight: var(--weight-medium); }
 .attention { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-3); }
 
 .chart { display: flex; flex-direction: column; gap: var(--space-3); }

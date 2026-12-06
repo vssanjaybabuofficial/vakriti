@@ -146,7 +146,8 @@ export function StatTile({ label, value, note }: { label: string; value: string;
   return (
     <div className="stat">
       <p className="stat-label">{label}</p>
-      <p className="stat-value">{value}</p>
+      {/* zeros and "no data yet" step back so the numbers that moved are what you read first */}
+      <p className={`stat-value${/^(0|0\.0|—|-)$/.test(value.trim()) ? " stat-value-idle" : ""}`}>{value}</p>
       {note && <p className="stat-note">{note}</p>}
     </div>
   );
