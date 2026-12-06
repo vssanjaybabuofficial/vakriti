@@ -14,18 +14,19 @@ Mic audio is captured with a PCM AudioWorklet (`public/pcm-worklet.js`) and stre
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173, proxies /api and /ws to the backend on :8080
+npm run dev        # http://localhost:5173, proxies /api and /ws to the backend on :8000 (VITE_PROXY_TARGET)
 npm run build      # outputs dist/, which the backend serves in production
 ```
 
-Start the backend first (`cd ../Backend && make dev` starts both). See [Docs/SETUP.md](../Docs/SETUP.md).
+Start the backend first: `cd ../Backend && uvicorn main:app --reload` (port 8000). `make dev` at the repo root
+starts the portal, the backend on :8080 and this dev server together, and points the proxy at :8080 itself. See [Docs/SETUP.md](../Docs/SETUP.md).
 
 ## Configuration (`.env`, see `.env.example`)
 
 | Variable | Default | What it does |
 |---|---|---|
 | `VITE_API_URL` / `VITE_WS_URL` | empty (same origin) | Backend base URL. Leave empty in dev to use the Vite proxy. |
-| `VITE_PROXY_TARGET` | `http://localhost:8080` | Dev server only: where `npm run dev` proxies `/api` and `/ws`. |
+| `VITE_PROXY_TARGET` | `http://localhost:8000` in `.env.example` | Dev server only: where `npm run dev` proxies `/api` and `/ws`. |
 | `VITE_PORTAL_URL` | `http://localhost:8090` | Demo portal, for "Open in portal" links. |
 | `VITE_PORTAL_REDIRECT_URI` | `http://localhost:5173/portal-linked` | OAuth return address for portal linking (route `/portal-linked`). |
 | `VITE_MOCK_API` | `false` | `true` runs with built-in sample data and no backend. |

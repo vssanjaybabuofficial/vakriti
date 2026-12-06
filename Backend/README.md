@@ -24,6 +24,18 @@ Backend/
 └── dev.sh            runs portal-mock :8090, API :8080 and the Frontend dev server :5173
 ```
 
+## Run on its own
+
+```bash
+cd Backend
+uv sync && cp .env.example .env        # first time only
+source .venv/bin/activate
+uvicorn main:app --reload              # http://localhost:8000 (or: uv run uvicorn main:app --reload)
+```
+
+`main.py` re-exports `app.main:app`. Run the web app with `cd Frontend && npm run dev`; it proxies to :8000.
+Portal linking also needs the demo portal: `cd Portal && uv run uvicorn portal.main:app --port 8090`.
+
 ## Commands
 
 ```bash
