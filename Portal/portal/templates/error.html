@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon with context %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1 id="page-title">{{ title }}</h1>
+{% if element_id != "form-error" %}<div id="form-error">{% endif %}
+<div id="{{ element_id }}" class="notice notice--error" role="alert">
+  {{ icon("alert") }}
+  <p>{{ message }}</p>
+</div>
+{% if element_id != "form-error" %}</div>{% endif %}
+<div class="cta-row">
+  {% if viewer %}<a class="btn btn--secondary" href="/my">Go to My applications</a>{% endif %}
+  {% if element_id == "session-expired" %}<a class="btn btn--primary" href="/login">Log in again</a>{% endif %}
+  <a class="btn btn--quiet" href="/">Home</a>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, csrf, error_box, text_input with context %}
+{% block title %}Create an account{% endblock %}
+{% block content %}
+<div class="auth">
+  <h1 id="page-title">Create an account</h1>
+  <p class="lede">You need an account to apply and to track your applications. This is a demo: please do not use your real details.</p>
+
+  {% if errors %}
+  {% set items = [] %}
+  {% for key in ["name", "mobile", "password", "confirm_password"] if errors.get(key) %}{% set _ = items.append(("#f-" ~ key, errors[key])) %}{% endfor %}
+  {{ error_box("", items) }}
+  {% endif %}
+
+  <form method="post" action="/register" class="form" novalidate>
+    {{ csrf() }}
+    {{ text_input("name", "Full Name", "f-name", value=values.get("name", ""), autocomplete="name", error=errors.get("name") if errors else "", maxlength=100) }}
+    {{ text_input("mobile", "Mobile Number", "f-mobile", value=values.get("mobile", ""), type="tel", hint="10 digits, without +91", autocomplete="tel-national", inputmode="numeric", maxlength=10, error=errors.get("mobile") if errors else "") }}
+    {{ text_input("password", "Password", "f-password", type="password", hint="At least 8 characters, with letters and numbers", autocomplete="new-password", maxlength=128, error=errors.get("password") if errors else "") }}
+    {{ text_input("confirm_password", "Confirm Password", "f-confirm_password", type="password", autocomplete="new-password", maxlength=128, error=errors.get("confirm_password") if errors else "") }}
+    <div class="form__actions">
+      <button type="submit" id="btn-register" class="btn btn--primary">Create account{{ icon("arrow") }}</button>
+    </div>
+  </form>
+  <div class="auth__aside"><p>Already registered? <a href="/login">Log in</a></p></div>
+</div>
+{% endblock %}

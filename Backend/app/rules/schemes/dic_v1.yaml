@@ -1,0 +1,160 @@
+# Demo Income & Community Certificate. FICTIONAL service of the fictional "Demo State" (DS), for testing only.
+scheme: DIC
+version: "dic_v1"
+kind: certificate
+state: DS
+effective_from: "2026-01-01"
+display_name:
+  en: "Demo Income & Community Certificate"
+  ta: "டெமோ வருமானம் மற்றும் சமூகச் சான்றிதழ்"
+  hi: "डेमो आय एवं समुदाय प्रमाण पत्र"
+fee: 60
+final_status: completed
+
+fields:
+  - key: applicant_name
+    type: string
+    required: true
+    pii: true
+    label: {en: "Applicant name", ta: "விண்ணப்பதாரர் பெயர்", hi: "आवेदक का नाम"}
+    ask: {en: "What is the applicant's full name?", ta: "விண்ணப்பதாரரின் முழுப் பெயர் என்ன?", hi: "आवेदक का पूरा नाम क्या है?"}
+  - key: address
+    type: string
+    required: true
+    pii: true
+    label: {en: "Address", ta: "முகவரி", hi: "पता"}
+    ask: {en: "What is the full home address?", ta: "முழு வீட்டு முகவரி என்ன?", hi: "घर का पूरा पता क्या है?"}
+  - key: purpose
+    type: string
+    required: true
+    label: {en: "Purpose of certificate", ta: "சான்றிதழின் நோக்கம்", hi: "प्रमाण पत्र का उद्देश्य"}
+    ask: {en: "What do you need the certificate for (for example school admission)?", ta: "சான்றிதழ் எதற்கு தேவை (உதாரணம் பள்ளி சேர்க்கை)?", hi: "प्रमाण पत्र किस काम के लिए चाहिए (जैसे स्कूल दाखिला)?"}
+  - key: annual_family_income
+    type: number
+    required: true
+    label: {en: "Annual family income (Rs)", ta: "ஆண்டு குடும்ப வருமானம் (ரூ)", hi: "सालाना पारिवारिक आय (रु)"}
+    ask: {en: "What is the family's yearly income in rupees?", ta: "குடும்பத்தின் ஆண்டு வருமானம் எவ்வளவு ரூபாய்?", hi: "परिवार की सालाना आय कितने रुपये है?"}
+  - key: district
+    type: enum
+    list: districts
+    required: true
+    label: {en: "District", ta: "மாவட்டம்", hi: "ज़िला"}
+    ask: {en: "Which district do you live in: North District or South District?", ta: "நீங்கள் எந்த மாவட்டம்: வடக்கு மாவட்டம் அல்லது தெற்கு மாவட்டம்?", hi: "आप किस ज़िले में रहते हैं: उत्तर ज़िला या दक्षिण ज़िला?"}
+  - key: father_or_spouse_name
+    type: string
+    required: true
+    pii: true
+    label: {en: "Father / spouse name", ta: "தந்தை / துணைவர் பெயர்", hi: "पिता / पति-पत्नी का नाम"}
+    ask: {en: "What is the father's or spouse's name?", ta: "தந்தை அல்லது துணைவரின் பெயர் என்ன?", hi: "पिता या पति/पत्नी का नाम क्या है?"}
+  - key: date_of_birth
+    type: date
+    required: true
+    pii: true
+    label: {en: "Date of birth", ta: "பிறந்த தேதி", hi: "जन्म तिथि"}
+    ask: {en: "What is the date of birth? (for example 1990-04-12)", ta: "பிறந்த தேதி என்ன? (உதாரணம் 1990-04-12)", hi: "जन्म तिथि क्या है? (जैसे 1990-04-12)"}
+  - key: income_source
+    type: string
+    required: true
+    label: {en: "Main source of income", ta: "முக்கிய வருமான ஆதாரம்", hi: "आय का मुख्य स्रोत"}
+    ask: {en: "What is the family's main source of income (for example farming)?", ta: "குடும்பத்தின் முக்கிய வருமான ஆதாரம் என்ன (உதாரணம் விவசாயம்)?", hi: "परिवार की आय का मुख्य स्रोत क्या है (जैसे खेती)?"}
+  - key: mobile
+    type: phone
+    required: true
+    pii: true
+    label: {en: "Mobile number", ta: "கைபேசி எண்", hi: "मोबाइल नंबर"}
+    ask: {en: "What mobile number should the portal use?", ta: "எந்த கைபேசி எண் பயன்படுத்த வேண்டும்?", hi: "पोर्टल के लिए कौन सा मोबाइल नंबर?"}
+  - key: community
+    type: string
+    required: false
+    label: {en: "Community (optional)", ta: "சமூகம் (விருப்பம்)", hi: "समुदाय (वैकल्पिक)"}
+
+readback: [applicant_name, father_or_spouse_name, address, purpose, annual_family_income]
+
+documents:
+  - type: aadhaar
+    required: true
+    accept: [pdf, jpeg, png]
+    max_kb: 200
+    label: {en: "Aadhaar", ta: "ஆதார்", hi: "आधार"}
+  - type: ration_card
+    required: true
+    accept: [pdf, jpeg, png]
+    max_kb: 200
+    label: {en: "Ration card", ta: "ரேஷன் அட்டை", hi: "राशन कार्ड"}
+  - type: address_proof
+    required: true
+    accept: [pdf, jpeg, png]
+    max_kb: 200
+    label: {en: "Address proof", ta: "முகவரிச் சான்று", hi: "पते का प्रमाण"}
+  - type: income_proof
+    required: true
+    accept: [pdf, jpeg, png]
+    max_kb: 200
+    label: {en: "Income proof", ta: "வருமானச் சான்று", hi: "आय का प्रमाण"}
+
+rules:
+  - id: R-501
+    text: "The applicant's name is needed."
+    field: applicant_name
+    op: present
+  - id: R-502
+    text: "The applicant's address is needed."
+    field: address
+    op: present
+  - id: R-503
+    text: "The purpose of the certificate is needed."
+    field: purpose
+    op: present
+  - id: R-504
+    text: "The annual family income is needed."
+    field: annual_family_income
+    op: present
+  - id: R-505
+    text: "The applicant must live in a Demo State district."
+    field: district
+    op: in_list
+    list: districts
+
+lists:
+  districts:
+    - North District
+    - South District
+
+maps: {}
+
+portal:
+  service_code: DIC
+  apply_path: /services/DIC/apply
+  steps:
+    - n: 1
+      title: "Applicant Details"
+      fields:
+        - {name: applicant_name, label: "Applicant Name", fact: applicant_name}
+        - {name: father_or_spouse_name, label: "Father / Spouse Name", fact: father_or_spouse_name}
+        - {name: date_of_birth, label: "Date of Birth", fact: date_of_birth, format: date}
+        - {name: address, label: "Address", fact: address}
+        - {name: district, label: "District", fact: district}
+        - {name: mobile, label: "Mobile Number", fact: mobile}
+    - n: 2
+      title: "Income Details"
+      fields:
+        - {name: annual_family_income, label: "Annual Family Income (Rs)", fact: annual_family_income}
+        - {name: income_source, label: "Main Source of Income", fact: income_source}
+        - {name: purpose, label: "Purpose of Certificate", fact: purpose}
+        - {name: community, label: "Community", fact: community, optional: true}
+    - n: 3
+      title: "Upload Documents"
+      uploads:
+        - {name: doc_aadhaar, label: "Aadhaar", doc_type: aadhaar}
+        - {name: doc_ration_card, label: "Ration Card", doc_type: ration_card}
+        - {name: doc_address_proof, label: "Address Proof", doc_type: address_proof}
+        - {name: doc_income_proof, label: "Income Proof", doc_type: income_proof}
+    - n: 4
+      title: "Review"
+
+intake_hints:
+  keywords:
+    en: [income certificate, community certificate, certificate, caste certificate]
+    ta: ["சான்றிதழ்", "வருமானச் சான்று", "சாதிச் சான்று", "certificate"]
+    hi: ["प्रमाण पत्र", "प्रमाणपत्र", "आय प्रमाण", "जाति प्रमाण"]
+  synonyms: {}

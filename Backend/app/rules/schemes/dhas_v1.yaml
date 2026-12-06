@@ -1,0 +1,197 @@
+# Demo Health Assurance Scheme (claim). FICTIONAL scheme of the fictional "Demo State" (DS), for testing only.
+# Thresholds, hospitals and package rates are illustrative and match the Demo State e-Services portal.
+scheme: DHAS
+version: "dhas_v1"
+kind: claim
+state: DS
+effective_from: "2026-01-01"
+display_name:
+  en: "Demo Health Assurance Scheme (claim)"
+  ta: "டெமோ சுகாதார காப்பீட்டுத் திட்டம் (கோரிக்கை)"
+  hi: "डेमो स्वास्थ्य आश्वासन योजना (दावा)"
+fee: 0
+final_status: completed
+coverage_per_family_per_year: 500000
+
+fields:
+  - key: beneficiary_name
+    type: string
+    required: true
+    pii: true
+    label: {en: "Patient name", ta: "நோயாளியின் பெயர்", hi: "मरीज़ का नाम"}
+    ask: {en: "What is the patient's full name?", ta: "நோயாளியின் முழுப் பெயர் என்ன?", hi: "मरीज़ का पूरा नाम क्या है?"}
+  - key: ration_card_number
+    type: string
+    required: true
+    pii: true
+    pattern: "^[A-Z0-9]{10,14}$"
+    label: {en: "Ration card number", ta: "ரேஷன் அட்டை எண்", hi: "राशन कार्ड नंबर"}
+    ask: {en: "What is the ration card number?", ta: "ரேஷன் அட்டை எண் என்ன?", hi: "राशन कार्ड नंबर क्या है?"}
+  - key: annual_family_income
+    type: number
+    required: true
+    label: {en: "Annual family income (Rs)", ta: "ஆண்டு குடும்ப வருமானம் (ரூ)", hi: "सालाना पारिवारिक आय (रु)"}
+    ask: {en: "What is the family's yearly income in rupees?", ta: "குடும்பத்தின் ஆண்டு வருமானம் எவ்வளவு ரூபாய்?", hi: "परिवार की सालाना आय कितने रुपये है?"}
+  - key: hospital
+    type: enum
+    list: empanelled_hospitals
+    required: true
+    label: {en: "Hospital", ta: "மருத்துவமனை", hi: "अस्पताल"}
+    ask: {en: "Which hospital is the treatment in?", ta: "எந்த மருத்துவமனையில் சிகிச்சை?", hi: "इलाज किस अस्पताल में है?"}
+  - key: package
+    type: enum
+    map: packages
+    required: true
+    label: {en: "Procedure / package", ta: "சிகிச்சை / தொகுப்பு", hi: "इलाज / पैकेज"}
+    ask: {en: "Which treatment or operation is it?", ta: "என்ன சிகிச்சை அல்லது அறுவை சிகிச்சை?", hi: "कौन सा इलाज या ऑपरेशन है?"}
+  - key: claim_amount
+    type: number
+    required: true
+    label: {en: "Claim amount (Rs)", ta: "கோரிக்கை தொகை (ரூ)", hi: "दावा राशि (रु)"}
+    ask: {en: "How much is the claim amount in rupees?", ta: "கோரிக்கை தொகை எவ்வளவு ரூபாய்?", hi: "दावा राशि कितने रुपये है?"}
+  - key: district
+    type: enum
+    list: districts
+    required: true
+    label: {en: "District", ta: "மாவட்டம்", hi: "ज़िला"}
+    ask: {en: "Which district do you live in: North District or South District?", ta: "நீங்கள் எந்த மாவட்டம்: வடக்கு மாவட்டம் அல்லது தெற்கு மாவட்டம்?", hi: "आप किस ज़िले में रहते हैं: उत्तर ज़िला या दक्षिण ज़िला?"}
+  - key: mobile
+    type: phone
+    required: true
+    pii: true
+    label: {en: "Mobile number", ta: "கைபேசி எண்", hi: "मोबाइल नंबर"}
+    ask: {en: "What mobile number should the portal use?", ta: "எந்த கைபேசி எண் பயன்படுத்த வேண்டும்?", hi: "पोर्टल के लिए कौन सा मोबाइल नंबर?"}
+  - key: state
+    type: string
+    required: false
+    hidden: true
+    default: DS
+    label: {en: "State", ta: "மாநிலம்", hi: "राज्य"}
+
+readback: [beneficiary_name, hospital, package, claim_amount]
+
+documents:
+  - type: ration_card
+    required: true
+    accept: [pdf, jpeg, png]
+    max_kb: 200
+    label: {en: "Ration card", ta: "ரேஷன் அட்டை", hi: "राशन कार्ड"}
+  - type: aadhaar
+    required: true
+    accept: [pdf, jpeg, png]
+    max_kb: 200
+    label: {en: "Aadhaar", ta: "ஆதார்", hi: "आधार"}
+  - type: hospital_estimate
+    required: true
+    accept: [pdf, jpeg, png]
+    max_kb: 200
+    label: {en: "Hospital estimate", ta: "மருத்துவமனை மதிப்பீடு", hi: "अस्पताल का अनुमान"}
+  - type: income_certificate
+    required: true
+    accept: [pdf, jpeg, png]
+    max_kb: 200
+    label: {en: "Income certificate", ta: "வருமானச் சான்றிதழ்", hi: "आय प्रमाण पत्र"}
+  - type: affidavit
+    required: false
+    accept: [pdf, jpeg, png]
+    max_kb: 200
+    label: {en: "Self-declaration affidavit", ta: "சுய உறுதிமொழி பத்திரம்", hi: "स्व-घोषणा शपथ पत्र"}
+
+rules:
+  - id: R-301
+    text: "Beneficiary must live in Demo State."
+    field: state
+    op: eq
+    value: DS
+  - id: R-302
+    text: "Family must hold a ration card."
+    field: ration_card_number
+    op: present
+  - id: R-303
+    text: "Annual family income must not exceed Rs 1,20,000."
+    field: annual_family_income
+    op: lte
+    value: 120000
+  - id: R-304
+    text: "Hospital must be empanelled under the Demo Health Assurance Scheme."
+    field: hospital
+    op: in_list
+    list: empanelled_hospitals
+  - id: R-305
+    text: "Procedure must be a covered package."
+    field: package
+    op: in_map
+    map: packages
+  - id: R-306
+    text: "Claim amount must not exceed the package rate."
+    field: claim_amount
+    op: lte_map_value
+    map: packages
+    key_field: package
+
+lists:
+  empanelled_hospitals:
+    - Riverside General Hospital
+    - Hillview Medical College Hospital
+    - Lakeside Heart Centre
+  districts:
+    - North District
+    - South District
+
+maps:
+  packages:
+    Cardiac CABG: 120000
+    Angioplasty: 90000
+    Knee Replacement: 80000
+    Cataract Surgery: 15000
+    Dialysis (per cycle): 2500
+
+portal:
+  service_code: DHAS
+  apply_path: /services/DHAS/apply
+  steps:
+    - n: 1
+      title: "Beneficiary Details"
+      fields:
+        - {name: beneficiary_name, label: "Patient Name", fact: beneficiary_name}
+        - {name: ration_card_number, label: "Ration Card No", fact: ration_card_number}
+        - {name: district, label: "District", fact: district}
+        - {name: mobile, label: "Mobile Number", fact: mobile}
+    - n: 2
+      title: "Treatment Details"
+      fields:
+        - {name: hospital, label: "Empanelled Hospital", fact: hospital}
+        - {name: package, label: "Procedure / Package", fact: package}
+        - {name: claim_amount, label: "Claim Amount (Rs)", fact: claim_amount}
+    - n: 3
+      title: "Upload Documents"
+      uploads:
+        - {name: doc_ration_card, label: "Ration Card", doc_type: ration_card}
+        - {name: doc_aadhaar, label: "Aadhaar", doc_type: aadhaar}
+        - {name: doc_hospital_estimate, label: "Hospital Estimate", doc_type: hospital_estimate}
+        - {name: doc_income_certificate, label: "Income Certificate", doc_type: income_certificate}
+        - {name: doc_affidavit, label: "Self-Declaration Affidavit", doc_type: affidavit, optional: true}
+    - n: 4
+      title: "Review"
+
+intake_hints:
+  keywords:
+    en: [hospital, surgery, operation, treatment, health, claim, bypass, dialysis, cataract, knee, angioplasty, heart]
+    ta: ["மருத்துவமனை", "அறுவை", "சிகிச்சை", "ஆபரேஷன்", "மருத்துவ", "hospital", "operation"]
+    hi: ["अस्पताल", "इलाज", "ऑपरेशन", "सर्जरी", "स्वास्थ्य"]
+  synonyms:
+    package:
+      cabg: Cardiac CABG
+      bypass: Cardiac CABG
+      heart operation: Cardiac CABG
+      heart surgery: Cardiac CABG
+      angioplasty: Angioplasty
+      stent: Angioplasty
+      knee: Knee Replacement
+      cataract: Cataract Surgery
+      eye operation: Cataract Surgery
+      dialysis: Dialysis (per cycle)
+    hospital:
+      riverside: Riverside General Hospital
+      hillview: Hillview Medical College Hospital
+      lakeside: Lakeside Heart Centre

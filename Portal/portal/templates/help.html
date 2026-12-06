@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon with context %}
+{% block title %}Help{% endblock %}
+{% block content %}
+<h1 id="page-title">Help</h1>
+<p class="lede">Answers to common questions. This is a demo portal: nothing you do here reaches a real office.</p>
+
+<div class="faq">
+  <details open>
+    <summary>How do I log in?</summary>
+    <p>Enter your mobile number and password. We then show a 6-digit OTP. In this demo the OTP appears on the screen instead of by SMS.</p>
+    <p>Demo accounts: <strong>9000000001</strong> or <strong>9000000002</strong>, password <strong>demo1234</strong>.</p>
+  </details>
+  <details>
+    <summary>Can I stop and finish my application later?</summary>
+    <p>Yes. Press <strong>Save draft</strong> on any step. You get a draft reference like DRF-AB12CD34. Open <a href="/my">My applications</a> to continue.</p>
+  </details>
+  <details>
+    <summary>What files can I upload?</summary>
+    <p>PDF, JPEG or PNG files of 200 KB or less. A clear phone photo usually fits if you reduce its size.</p>
+  </details>
+  <details>
+    <summary>What is an ARN?</summary>
+    <p>The Application Reference Number you get after you submit, for example DS-DIC-2026-01234. Use it on <a href="/track">Track status</a>.</p>
+  </details>
+  <details>
+    <summary>What does "Query raised" mean?</summary>
+    <p>The office needs one more answer from you. Open the application in My applications and write your reply. Processing continues after you reply.</p>
+  </details>
+  <details>
+    <summary>What can a connected assistant do?</summary>
+    <p>If you connect an assistant app, it can only prepare <strong>draft</strong> applications and read their status. It can never pay, submit or change your profile. You can remove its access at any time from <a href="/my/connected-apps">Connected apps</a>.</p>
+  </details>
+</div>
+{% endblock %}

@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, field_validator
 from app import gemini
 from app.config import get_settings
 
-INTAKE_SYSTEM = """You extract welfare-claim facts from a conversation at a Tamil Nadu / India
+INTAKE_SYSTEM = """You extract welfare-claim facts from a conversation at a Demo State (fictional)
 Common Service Centre. Speech is code-mixed Tamil, Tanglish, Hindi, Hinglish or English and was
 transcribed by ASR in a noisy room, so expect mis-hearings.
 Rules:
@@ -19,7 +19,7 @@ Rules:
 - Map procedures to the closest canonical package name if obvious (e.g. "heart operation", "bypass"
   -> "Cardiac CABG"); otherwise give the citizen's words.
 - Give a per-field confidence 0-1 reflecting ASR/semantic certainty.
-- state is a two-letter code (TN, KA, ...)."""
+- state is a two-letter code (DS, ...)."""
 
 
 class FieldValue(BaseModel):
@@ -32,15 +32,43 @@ class IntakeResult(BaseModel):
     fields: list[FieldValue]
     language: str = Field(description="dominant language: ta | ta-en | hi | hi-en | en")
     intent: str = Field(description="short description of what the citizen wants")
-    scheme_hint: str | None = Field(default=None, description="CMCHIS | PMJAY | null")
+    scheme_hint: str | None = Field(default=None, description="scheme code, or null")
 
 
-ALLOWED_FIELDS = {
+LEGACY_FIELDS = {
     "beneficiary_name", "applicant_name", "relation", "state", "district", "ration_card_number",
     "ayushman_card_number", "annual_family_income", "hospital", "package", "claim_amount",
     "admission_date", "phone",
 }
-NUMERIC = {"annual_family_income", "claim_amount"}
+LEGACY_NUMERIC = {"annual_family_income", "claim_amount"}
+
+
+def allowed_fields(scheme: Any = None) -> set[str]:
+    """Fact keys the intake may set. With a scheme: that scheme's fields (2.0 YAML `fields:`), plus `phone`.
+    Without: the prototype fields plus every field of every scheme YAML."""
+    from app.rules.engine import load_schemes
+
+    if scheme is not None:
+        return {f["key"] for f in scheme.fields} | {"phone"} if scheme.fields else set(LEGACY_FIELDS)
+    out = set(LEGACY_FIELDS)
+    for sc in load_schemes().values():
+        out |= {f["key"] for f in sc.fields}
+    return out
+
+
+def numeric_fields(scheme: Any = None) -> set[str]:
+    from app.rules.engine import load_schemes
+
+    schemes = [scheme] if scheme is not None else list(load_schemes().values())
+    out = set(LEGACY_NUMERIC) if scheme is None or not scheme.fields else set()
+    for sc in schemes:
+        out |= {f["key"] for f in sc.fields if f.get("type") == "number"}
+    return out
+
+
+# Computed aliases kept for the prototype code paths and tests.
+ALLOWED_FIELDS = allowed_fields()
+NUMERIC = numeric_fields()
 
 
 class FactValidationError(ValueError):

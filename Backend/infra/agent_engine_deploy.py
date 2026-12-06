@@ -7,10 +7,12 @@ Note: point VAKRITI_DATABASE_URL at a Cloud SQL instance reachable from Agent En
 Agent Engine gives the deployed AdkApp a managed VertexAiSessionService (officer chat history survives restarts
 and is shared across replicas) and Vertex AI Memory Bank (long-term memories, read by the supervisor's
 preload_memory tool and written by its after-agent callback). The same Memory Bank holds the harness's lessons:
-re-run deploy.sh afterwards so Cloud Run picks up this instance (VAKRITI_AGENT_ENGINE).
+re-run deploy.sh with AGENT_ENGINE=<resource name> so Cloud Run picks up this instance (VAKRITI_AGENT_ENGINE).
 
-The agent runs as the vakriti-run service account and uses the same Firestore + Vector Search memory as Cloud Run;
-the VAKRITI_VECTOR_* values are forwarded from your environment if set.
+Vakriti 2.0: the agent runs as the vakriti-api service account (from bootstrap.sh) by default, and agent memory
+stays `local` (the case database) unless you pass --memory-backend gcp, which needs Firestore + Vector Search from
+`ENABLE_VECTOR_SEARCH=1 bootstrap.sh` (about US$70/month). The VAKRITI_VECTOR_* values are forwarded from your
+environment if set.
 """
 import argparse
 import os
@@ -28,9 +30,11 @@ p = argparse.ArgumentParser()
 p.add_argument("--project", required=True)
 p.add_argument("--location", default="us-central1")
 p.add_argument("--bucket", required=True, help="staging bucket gs://...")
+p.add_argument("--service-account", default="", help="default: vakriti-api@<project>.iam.gserviceaccount.com")
+p.add_argument("--memory-backend", default="local", choices=["local", "gcp"])
 a = p.parse_args()
 env = {"VAKRITI_USE_VERTEX": "true", "VAKRITI_GCP_PROJECT": a.project, "VAKRITI_GCP_LOCATION": a.location,
-       "VAKRITI_MEMORY_BACKEND": "gcp"}
+       "VAKRITI_MEMORY_BACKEND": a.memory_backend}
 env |= {k: v for k, v in os.environ.items() if k.startswith("VAKRITI_VECTOR_") and v}
 
 vertexai.init(project=a.project, location=a.location, staging_bucket=a.bucket)
@@ -42,8 +46,8 @@ remote = agent_engines.create(
                   "google-cloud-firestore", "google-cloud-secret-manager", "pyyaml", "pydantic-settings"],
     extra_packages=[str(Path(__file__).resolve().parents[1] / "app")],
     env_vars=env,
-    service_account=f"vakriti-run@{a.project}.iam.gserviceaccount.com",
+    service_account=a.service_account or f"vakriti-api@{a.project}.iam.gserviceaccount.com",
 )
 print("Agent Engine resource:", remote.resource_name)
-print("Re-run infra/deploy.sh so Cloud Run stores lessons in this instance's Memory Bank.")
+print(f"Re-run deploy.sh with AGENT_ENGINE={remote.resource_name} so Cloud Run stores lessons in its Memory Bank.")
 print("Register it in Gemini Enterprise: Agents > Add agent > Agent Engine > paste the resource name.")

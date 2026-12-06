@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, csrf with context %}
+{% block title %}Connect an app{% endblock %}
+{% block content %}
+<div class="auth">
+  <h1 id="page-title">Connect {{ client_name }}?</h1>
+  <p class="consent-text" id="consent-text">{{ consent_text }}</p>
+
+  <div class="permissions">
+    <div class="permissions__col">
+      <h2>It can</h2>
+      <ul class="ticks">
+        {% if "draft:write" in scopes %}<li data-scope="draft:write">{{ icon("check") }}<span>Prepare and save draft applications in your account</span></li>{% endif %}
+        {% if "status:read" in scopes %}<li data-scope="status:read">{{ icon("check") }}<span>Read the status of your applications</span></li>{% endif %}
+      </ul>
+    </div>
+    <div class="permissions__col permissions__col--never">
+      <h2>It can never</h2>
+      <ul class="ticks ticks--never">
+        <li>{{ icon("lock") }}<span>Submit an application</span></li>
+        <li>{{ icon("lock") }}<span>Make a payment</span></li>
+        <li>{{ icon("lock") }}<span>Change your profile or password</span></li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted">You can remove access at any time from Connected apps.</p>
+
+  <form method="post" action="/oauth/authorize" class="form">
+    {{ csrf() }}
+    {% for k, v in params.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+    <div class="form__actions">
+      <button type="submit" name="decision" value="allow" id="btn-allow" class="btn btn--primary">Allow</button>
+      <button type="submit" name="decision" value="deny" id="btn-deny" class="btn btn--secondary">Do not allow</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

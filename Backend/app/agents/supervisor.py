@@ -11,6 +11,7 @@ import logging
 from collections import defaultdict
 from collections.abc import Awaitable, Callable
 from datetime import timedelta
+from enum import StrEnum
 from typing import Any
 
 from app.agents import documents as doc_agent
@@ -32,7 +33,69 @@ from app.store.repo import Repo
 log = logging.getLogger(__name__)
 Notify = Callable[[str], Awaitable[None]]  # injects a system note into the live voice session
 
-READBACK_FIELDS = ["beneficiary_name", "scheme", "hospital", "package", "claim_amount"]
+READBACK_FIELDS = ["beneficiary_name", "scheme", "hospital", "package", "claim_amount"]  # prototype default
+
+
+def readback_fields(scheme: Any = None) -> list[str]:
+    """Read-back fields come from the scheme YAML (`readback:`); the prototype list otherwise."""
+    return list(scheme.readback) if scheme is not None and getattr(scheme, "readback", None) else READBACK_FIELDS
+
+
+class CaseStatus(StrEnum):
+    """Case lifecycle (contract section 3). The agent only ever saves drafts; a human submits and pays."""
+
+    INTAKE = "intake"
+    ELIGIBILITY = "eligibility"
+    INELIGIBLE = "ineligible"
+    DOCUMENTS = "documents"
+    READBACK = "readback"
+    ON_HOLD_REVIEW = "on_hold_review"
+    DRAFT_SAVING = "draft_saving"
+    DRAFT_SAVED = "draft_saved"
+    SUBMITTED = "submitted"
+    UNDER_REVIEW = "under_review"
+    QUERY_RAISED = "query_raised"
+    APPROVED = "approved"
+    COMPLETED = "completed"
+    REJECTED = "rejected"
+    FAILED = "failed"
+
+
+# Statuses used only by the prototype final-submit flow (VAKRITI_PORTAL_MODE=final_submit).
+LEGACY_STATUSES = frozenset({"submitting", "awaiting_otp", "portal_failed", "closed"})
+
+_S = CaseStatus
+TRANSITIONS: dict[CaseStatus, frozenset[CaseStatus]] = {
+    _S.INTAKE: frozenset({_S.ELIGIBILITY, _S.INELIGIBLE, _S.DOCUMENTS, _S.ON_HOLD_REVIEW}),
+    _S.ELIGIBILITY: frozenset({_S.INTAKE, _S.INELIGIBLE, _S.DOCUMENTS, _S.ON_HOLD_REVIEW}),
+    _S.INELIGIBLE: frozenset({_S.INTAKE, _S.ELIGIBILITY, _S.DOCUMENTS, _S.ON_HOLD_REVIEW}),
+    _S.DOCUMENTS: frozenset({_S.INTAKE, _S.ELIGIBILITY, _S.INELIGIBLE, _S.READBACK, _S.ON_HOLD_REVIEW,
+                             _S.DRAFT_SAVING}),
+    _S.READBACK: frozenset({_S.INTAKE, _S.ELIGIBILITY, _S.INELIGIBLE, _S.DOCUMENTS, _S.ON_HOLD_REVIEW,
+                            _S.DRAFT_SAVING}),
+    # A hold is sticky: only ClaimChecks.clear_hold releases it (back to the status before the hold).
+    _S.ON_HOLD_REVIEW: frozenset({_S.REJECTED}),
+    _S.DRAFT_SAVING: frozenset({_S.DRAFT_SAVED, _S.FAILED, _S.READBACK, _S.DOCUMENTS}),
+    _S.DRAFT_SAVED: frozenset({_S.DRAFT_SAVING, _S.SUBMITTED, _S.READBACK, _S.DOCUMENTS, _S.ON_HOLD_REVIEW}),
+    _S.SUBMITTED: frozenset({_S.UNDER_REVIEW, _S.QUERY_RAISED, _S.APPROVED, _S.REJECTED, _S.COMPLETED}),
+    _S.UNDER_REVIEW: frozenset({_S.QUERY_RAISED, _S.APPROVED, _S.REJECTED, _S.COMPLETED}),
+    _S.QUERY_RAISED: frozenset({_S.UNDER_REVIEW, _S.APPROVED, _S.REJECTED}),
+    _S.APPROVED: frozenset({_S.COMPLETED, _S.REJECTED}),
+    _S.COMPLETED: frozenset(),
+    _S.REJECTED: frozenset(),
+    _S.FAILED: frozenset({_S.DRAFT_SAVING, _S.READBACK, _S.DOCUMENTS, _S.INTAKE}),
+}
+PORTAL_PROGRESS = [_S.SUBMITTED, _S.UNDER_REVIEW, _S.QUERY_RAISED, _S.APPROVED, _S.COMPLETED]
+
+
+def can_transition(current: str | None, new: str) -> bool:
+    """True when `current -> new` is allowed (same status is a no-op). Unknown/legacy statuses are permissive."""
+    if current == new:
+        return True
+    try:
+        return CaseStatus(new) in TRANSITIONS[CaseStatus(current or "intake")]
+    except ValueError:
+        return True
 
 
 class Supervisor:
@@ -86,6 +149,10 @@ class Supervisor:
         return card
 
     async def _set(self, case_id: str, **fields: Any) -> None:
+        if "status" in fields and fields["status"] != "on_hold_review":
+            current = await self.repo.get_case(case_id)
+            if current is not None and current.status == "on_hold_review":
+                fields.pop("status")  # a hold is sticky: only clearing it changes the status
         await self.repo.update_case(case_id, **fields)
         await self._card(case_id)
 
@@ -175,6 +242,11 @@ class Supervisor:
     async def update_case_facts(self, case_id: str, updates: dict[str, Any]) -> dict[str, Any]:
         case = await self.repo.get_case(case_id)
         assert case is not None
+        if case.client_id is not None:  # 2.0 case: validated facts, sources, stale decision reset, claim checks
+            from app.core import core
+
+            out = await core.cases.set_facts(case_id, updates, "assistant", None)
+            return {"facts": out.get("facts", case.facts), "rejected": out.get("rejected", {})}
         clean = {k: v for k, v in updates.items() if k in intake.ALLOWED_FIELDS}
         for k in clean.keys() & intake.NUMERIC:
             clean[k] = int(float(str(clean[k]).replace(",", "")))
@@ -356,6 +428,12 @@ class Supervisor:
                                 corrections: dict[str, Any] | None = None) -> dict[str, Any]:
         case = await self.repo.get_case(case_id)
         assert case is not None
+        try:
+            prop = await self.guardian.fetch(proposal_id)
+        except KeyError as exc:
+            raise PolicyViolation("not_found", "no such proposal") from exc
+        if prop.case_id != case_id:
+            raise PolicyViolation("not_allowed", "that proposal belongs to another case")
         if corrections:
             clean = {k: v for k, v in corrections.items() if k in intake.ALLOWED_FIELDS or k == "scheme"}
             await self._remember_human(case_id, "agent:intake", "extract_case_entities",

@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# Run Vakriti locally: mock portal (:8090), backend (:8080), console dev server (:5173).
+# Run Vakriti 2.0 locally: Demo State e-Services portal (:8090, from ../Portal), API (:8080), web app (:5173).
+# This now simply runs the root ../dev.sh. The old CMCHIS mock portal (Backend/portal-mock) is kept only for the
+# legacy portal chaos eval; start it by hand if you need it:
+#   cd Backend/portal-mock && ../.venv/bin/uvicorn portal:app --port 8090
 set -euo pipefail
-cd "$(dirname "$0")"
-trap 'kill 0' EXIT
-(cd portal-mock && ../.venv/bin/uvicorn portal:app --port 8090 --log-level warning) &
-uv run uvicorn app.main:app --port 8080 --reload &
-(cd ../Frontend && npm run dev) &
-wait
+exec "$(cd "$(dirname "$0")/.." && pwd)/dev.sh" "$@"

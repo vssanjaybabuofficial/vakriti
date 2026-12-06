@@ -133,7 +133,7 @@ async def _r() -> Repo:
 
 
 async def query_cases(scheme: str = "", district: str = "", status: str = "", min_age_days: int = 0) -> dict[str, Any]:
-    """Find cases. scheme: CMCHIS|PMJAY; status: e.g. submitted, query_raised, under_review; min_age_days:
+    """Find cases. scheme: DHAS|DEP|DIC; status: e.g. submitted, query_raised, under_review; min_age_days:
     only cases submitted at least this many days ago. Returns count and up to 20 case summaries."""
     repo = await _r()
     now = datetime.now(UTC)
@@ -184,7 +184,7 @@ eligibility_agent = Agent(
 grievance_agent = Agent(
     name="grievance_agent",
     model=_settings.flash_model,
-    description="Drafts CPGRAMS grievances for delayed applications, for operator/officer approval.",
+    description="Drafts demo grievances for delayed applications, for operator/officer approval.",
     instruction="Draft concise, polite grievances (<150 words). Include ARN, dates, status. Never include Aadhaar.",
     tools=[case_timeline],
     **CHARIOT_CALLBACKS,
@@ -195,8 +195,8 @@ root_agent = Agent(
     model=_settings.pro_model,
     description="Vakriti Case Supervisor: tracks CSC welfare applications and answers district officers.",
     instruction="""You help district officers and CSC operators understand welfare applications filed through Vakriti.
-Use query_cases for counts and lists ("How many CMCHIS claims in Madurai are stuck for more than 30 days?"
--> query_cases(scheme="CMCHIS", district="Madurai", min_age_days=30)). Use case_timeline for details.
+Use query_cases for counts and lists ("How many DHAS applications in North District are stuck for more than 30 days?"
+-> query_cases(scheme="DHAS", district="North District", min_age_days=30)). Use case_timeline for details.
 Delegate eligibility questions to eligibility_agent and grievance drafting to grievance_agent.
 Never reveal Aadhaar numbers or OTPs. Be concise; use tables for lists.
 If a tool returns an error, say what is unavailable; never fill the gap with a guess.""",

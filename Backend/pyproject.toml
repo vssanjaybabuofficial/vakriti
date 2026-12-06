@@ -8,8 +8,11 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "aiosqlite>=0.22.1",
+    "alembic>=1.20.1",
     "asyncpg>=0.32.0",
+    "cryptography>=51.0.0",
     "fastapi>=0.165.0",
+    "firebase-admin>=6.8.0",
     "google-adk>=2.15.1",
     "google-cloud-aiplatform[agent-engines]>=2.11.0",
     "google-cloud-bigquery>=3.47.1",
@@ -18,15 +21,20 @@ dependencies = [
     "google-cloud-storage>=3.17.2",
     "google-genai>=2.34.0",
     "httpx>=0.29.0",
+    "imagehash>=4.3.2",
     "img2pdf>=0.6.3",
     "jinja2>=3.1.6",
     "opentelemetry-exporter-gcp-trace>=1.15.0",
     "opentelemetry-sdk>=1.45.2",
+    "pikepdf>=10.18.3",
     "pillow>=13.0.0",
     "playwright>=1.65.3",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
+    "pyjwt[crypto]>=2.15.1",
+    "pypdfium2>=5.15.2",
     "python-multipart>=0.0.34",
+    "python-ulid>=4.2.0",
     "pyyaml>=6.0.4",
     "sqlalchemy>=2.1.9",
     "uvicorn[standard]>=0.55.0",
@@ -44,6 +52,7 @@ dev = [
     "numpy>=2.5.5",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
+    "pytest-timeout>=2.4.0",
     "ruff>=0.17.6",
 ]
 
@@ -51,6 +60,10 @@ dev = [
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+# A hung test (an un-awaited task, a server or socket without a timeout) fails after 120 s instead of stalling the
+# whole suite. signal method: the stuck test fails with a traceback and the rest of the run continues.
+timeout = 120
+timeout_method = "signal"
 
 [tool.ruff]
 line-length = 120

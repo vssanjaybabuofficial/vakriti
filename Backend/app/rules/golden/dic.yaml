@@ -1,0 +1,16 @@
+# Golden cases for DIC (Demo Income & Community Certificate, fictional).
+scheme: DIC
+cases:
+  - name: complete application
+    facts: {applicant_name: Golden Applicant, address: "12 Golden Street, North Town", purpose: Education,
+            annual_family_income: 80000, district: North District}
+    expect: eligible
+  - name: outside Demo State districts
+    facts: {applicant_name: Golden Applicant, address: "12 Golden Street, North Town", purpose: Education,
+            annual_family_income: 80000, district: Elsewhere}
+    expect: ineligible
+    failed: [R-505]
+  - name: purpose not stated yet
+    facts: {applicant_name: Golden Applicant, address: "12 Golden Street, North Town", annual_family_income: 80000,
+            district: South District}
+    expect: needs_info

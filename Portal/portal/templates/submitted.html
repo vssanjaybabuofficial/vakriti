@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon with context %}
+{% block title %}Application submitted{% endblock %}
+{% block content %}
+<div class="receipt" id="submit-success">
+  <div class="receipt__mark">{{ icon("check") }}</div>
+  <h1 id="page-title">Application submitted</h1>
+  <p class="lede">{{ service.name }}</p>
+  <div class="receipt__arn">
+    <span class="receipt__arn-label">Your Application Reference Number (ARN)</span>
+    <strong id="arn">{{ app.arn }}</strong>
+  </div>
+  <p>Keep this number. Use it to track your application. We will tell you if the office needs anything more.</p>
+  <div class="cta-row cta-row--center">
+    <a class="btn btn--primary" href="/my/applications/{{ app.draft_ref }}">View application</a>
+    <a class="btn btn--secondary" href="/track?arn={{ app.arn }}">Track status</a>
+  </div>
+</div>
+{% endblock %}

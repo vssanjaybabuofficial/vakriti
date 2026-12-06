@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, csrf with context %}
+{% block title %}Connected apps{% endblock %}
+{% block content %}
+<h1 id="page-title">Connected apps</h1>
+<p class="lede">Apps you allowed to prepare drafts for you. Removing access stops them at once.</p>
+{% if revoked %}<div class="notice notice--success" role="status" id="access-removed">{{ icon("check") }}<p>Access removed.</p></div>{% endif %}
+
+{% if grants %}
+<ul class="app-list">
+  {% for g in grants %}
+  <li class="app-row" data-grant-id="{{ g.id }}">
+    <div class="app-row__main">
+      <h2 class="app-row__title">{{ clients.get(g.client_id, g.client_id) }}</h2>
+      <p class="app-row__meta">
+        <span>Connected {{ g.created_at.strftime('%d %b %Y') }}</span>
+        {% if g.last_used_at %}<span>Last used {{ g.last_used_at.strftime('%d %b %Y, %H:%M') }} UTC</span>{% endif %}
+        <span>Can: {{ g.scope|replace("draft:write", "prepare drafts")|replace("status:read", "read status")|replace(" ", ", ") }}</span>
+      </p>
+    </div>
+    <form method="post" action="/my/connected-apps/{{ g.id }}/revoke" class="app-row__side">
+      {{ csrf() }}
+      <button type="submit" class="btn btn--danger btn--small" id="btn-revoke-{{ g.id }}">Remove access</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty" id="no-connected-apps">
+  <h2>No connected apps</h2>
+  <p>When you connect an assistant, it appears here. You can remove it at any time.</p>
+</div>
+{% endif %}
+{% endblock %}

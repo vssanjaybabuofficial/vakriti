@@ -1,11 +1,23 @@
+# Builds the two Vakriti images. Called by deploy.sh with a staged copy of the repo as the build context:
+#   gcloud builds submit --config Backend/infra/cloudbuild.yaml --substitutions=_REPO=...,_TAG=... <context>
+# backend : vakriti-api, vakriti-worker and the vakriti-migrate job (same image, different command/env)
+# portal  : demo-portal (Demo State e-Services, built from Portal/)
 steps:
-  - name: gcr.io/cloud-builders/docker
+  - id: backend
+    name: gcr.io/cloud-builders/docker
     args: ["build", "-f", "Backend/infra/backend.Dockerfile", "-t", "${_REPO}/backend:${_TAG}", "."]
-  - name: gcr.io/cloud-builders/docker
-    args: ["build", "-f", "Backend/infra/portal.Dockerfile", "-t", "${_REPO}/portal-mock:${_TAG}", "."]
+  - id: portal
+    name: gcr.io/cloud-builders/docker
+    waitFor: ["-"]
+    args: ["build", "-f", "Backend/infra/portal.Dockerfile", "-t", "${_REPO}/portal:${_TAG}", "."]
 images:
   - "${_REPO}/backend:${_TAG}"
-  - "${_REPO}/portal-mock:${_TAG}"
+  - "${_REPO}/portal:${_TAG}"
+substitutions:
+  _REPO: "asia-south1-docker.pkg.dev/PROJECT/vakriti"
+  _TAG: "manual"
 options:
-  machineType: E2_HIGHCPU_8
-timeout: 1800s
+  # Default machine type stays inside the Cloud Build free tier. Logs go to Cloud Logging only, which is
+  # required when the build runs as the vakriti-build service account.
+  logging: CLOUD_LOGGING_ONLY
+timeout: 2400s

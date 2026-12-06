@@ -1,0 +1,18 @@
+{% set history = app.status_history or [] %}
+{% set reached = history|map(attribute="status")|list %}
+<ol class="timeline" aria-label="Progress">
+  {% for entry in history %}
+  <li class="timeline__item is-done{% if loop.last %} is-current{% endif %}">
+    <span class="timeline__label">{{ status_labels.get(entry.status, entry.status) }}</span>
+    <time class="timeline__when" datetime="{{ entry.at }}">{{ entry.at|nice_date }}</time>
+  </li>
+  {% endfor %}
+  {% if app.status not in ("completed", "rejected") %}
+  {% for upcoming in ["under_review", "approved", "completed"] if upcoming not in reached %}
+  <li class="timeline__item is-next">
+    <span class="timeline__label">{{ status_labels.get(upcoming) }}</span>
+    <span class="timeline__when">Next</span>
+  </li>
+  {% endfor %}
+  {% endif %}
+</ol>

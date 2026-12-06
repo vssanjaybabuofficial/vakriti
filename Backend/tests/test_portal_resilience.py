@@ -1,5 +1,4 @@
 """Integration: Playwright portal agent vs the mock portal under each chaos mode (no Gemini needed)."""
-import asyncio
 import socket
 import sys
 from pathlib import Path
@@ -7,10 +6,10 @@ from types import SimpleNamespace
 
 import httpx
 import pytest
-import uvicorn
 
 from app.agents.portal import CmchisPortalAgent
 from app.docs.vault import Vault
+from tests.conftest import start_server, stop_server
 
 PORTAL_DIR = Path(__file__).resolve().parents[1] / "portal-mock"
 
@@ -27,13 +26,9 @@ async def portal_url():
     import portal  # type: ignore[import-not-found]
 
     port = _free_port()
-    server = uvicorn.Server(uvicorn.Config(portal.app, port=port, log_level="warning"))
-    task = asyncio.create_task(server.serve())
-    while not server.started:
-        await asyncio.sleep(0.05)
+    server, task = await start_server(portal.app, port)
     yield f"http://127.0.0.1:{port}"
-    server.should_exit = True
-    await task
+    await stop_server(server, task)
 
 
 def _case(tmp_path):

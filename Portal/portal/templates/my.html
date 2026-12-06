@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, status_pill with context %}
+{% block title %}My applications{% endblock %}
+{% block content %}
+<h1 id="page-title">My applications</h1>
+<p class="lede">Hello, {{ viewer.user.name }}. Drafts stay here until you submit them.</p>
+
+{% set drafts = apps|selectattr("state", "equalto", "draft")|list %}
+{% set submitted = apps|selectattr("state", "equalto", "submitted")|list %}
+
+{% if not apps %}
+<div class="empty" id="no-applications">
+  <h2>No applications yet</h2>
+  <p>Choose a service to start. You can save a draft at any step.</p>
+  <ul class="empty__links">
+    {% for s in services.values() %}<li><a href="/services/{{ s.code }}/apply">{{ s.name }}</a></li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if drafts %}
+<section aria-labelledby="drafts-h">
+  <h2 id="drafts-h">Drafts</h2>
+  <ul class="app-list">
+    {% for a in drafts %}
+    {% set s = services[a.service_code] %}
+    <li class="app-row" data-draft-ref="{{ a.draft_ref }}" data-state="{{ a.state }}" data-status="{{ a.status }}">
+      <div class="app-row__main">
+        <h3><a href="/my/applications/{{ a.draft_ref }}">{{ s.name }}</a></h3>
+        <p class="app-row__meta">
+          <span class="mono">{{ a.draft_ref }}</span>
+          <span>Saved {{ a.updated_at.strftime('%d %b %Y, %H:%M') }} UTC</span>
+          {% if a.created_by != "self" %}<span class="tag" data-created-by="{{ a.created_by }}">{{ icon("assistant") }}Prepared by assistant</span>{% endif %}
+        </p>
+      </div>
+      <div class="app-row__side">
+        {{ status_pill(a.status) }}
+        <a class="btn btn--secondary btn--small" href="/services/{{ a.service_code }}/apply?draft={{ a.draft_ref }}&amp;step={{ [a.last_step, 4]|min }}">Continue<span class="visually-hidden"> {{ a.draft_ref }}</span></a>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if submitted %}
+<section aria-labelledby="submitted-h">
+  <h2 id="submitted-h">Submitted</h2>
+  <ul class="app-list">
+    {% for a in submitted %}
+    {% set s = services[a.service_code] %}
+    <li class="app-row" data-draft-ref="{{ a.draft_ref }}" data-state="{{ a.state }}" data-status="{{ a.status }}">
+      <div class="app-row__main">
+        <h3><a href="/my/applications/{{ a.draft_ref }}">{{ s.name }}</a></h3>
+        <p class="app-row__meta"><span class="mono">{{ a.arn }}</span><span>Submitted {{ a.submitted_at.strftime('%d %b %Y') }}</span></p>
+      </div>
+      <div class="app-row__side">
+        {{ status_pill(a.status) }}
+        {% if a.status == "query_raised" and not is_delegate %}<a class="btn btn--primary btn--small" href="/my/applications/{{ a.draft_ref }}#query">Reply to query</a>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<p class="new-app"><a href="/#services">{{ icon("arrow") }} Start a new application</a></p>
+{% endblock %}

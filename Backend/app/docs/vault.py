@@ -30,3 +30,12 @@ class Vault:
         if uri.startswith("gs://") and self._bucket is not None:
             return self._bucket.blob(uri.split("/", 3)[3]).download_as_bytes()
         return Path(uri).read_bytes()
+
+    def delete(self, uri: str) -> None:
+        """Remove a stored object (retention sweep, data deletion). Missing objects are ignored."""
+        if uri.startswith("gs://") and self._bucket is not None:
+            blob = self._bucket.blob(uri.split("/", 3)[3])
+            if blob.exists():
+                blob.delete()
+            return
+        Path(uri).unlink(missing_ok=True)

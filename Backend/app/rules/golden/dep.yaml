@@ -1,0 +1,26 @@
+# Golden cases for DEP (Demo Elderly Pension, fictional). `as_of` pins the age calculation.
+scheme: DEP
+cases:
+  - name: eligible senior
+    facts: {applicant_name: Golden Elder, date_of_birth: "1950-01-15", as_of: "2026-12-01", annual_family_income: 40000,
+            other_pension: "no", bank_account_number: "123456789012", ifsc: GOLD0123456}
+    expect: eligible
+  - name: far too young
+    facts: {applicant_name: Golden Elder, date_of_birth: "1995-01-15", as_of: "2026-12-01", annual_family_income: 40000,
+            other_pension: "no", bank_account_number: "123456789012", ifsc: GOLD0123456}
+    expect: ineligible
+    failed: [R-401]
+  - name: already receives another pension
+    facts: {applicant_name: Golden Elder, date_of_birth: "1950-01-15", as_of: "2026-12-01", annual_family_income: 40000,
+            other_pension: "yes", bank_account_number: "123456789012", ifsc: GOLD0123456}
+    expect: ineligible
+    failed: [R-403]
+  - name: income far above the limit
+    facts: {applicant_name: Golden Elder, date_of_birth: "1950-01-15", as_of: "2026-12-01", annual_family_income: 900000,
+            other_pension: "no", bank_account_number: "123456789012", ifsc: GOLD0123456}
+    expect: ineligible
+    failed: [R-402]
+  - name: bank details not stated yet
+    facts: {applicant_name: Golden Elder, date_of_birth: "1950-01-15", as_of: "2026-12-01", annual_family_income: 40000,
+            other_pension: "no"}
+    expect: needs_info

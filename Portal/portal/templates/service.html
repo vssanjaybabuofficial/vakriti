@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon with context %}
+{% block title %}{{ service.name }}{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol><li><a href="/">Home</a></li><li aria-current="page">{{ service.name }}</li></ol>
+</nav>
+<h1 id="page-title">{{ service.name }}</h1>
+<p class="service-line">{{ service.department }}</p>
+<p class="lede">{{ service.summary }}</p>
+
+<dl class="facts">
+  <div><dt>Fee</dt><dd>{% if service.fee %}₹{{ service.fee }}, paid online before you submit{% else %}Free (₹0){% endif %}</dd></div>
+  <div><dt>Time taken</dt><dd>{{ service.processing_time }}</dd></div>
+  <div><dt>Result</dt><dd>{{ service.final_label }}</dd></div>
+</dl>
+
+<section aria-labelledby="who">
+  <h2 id="who">Who can apply</h2>
+  <ul class="ticks">{% for line in service.who_can_apply %}<li>{{ icon("check") }}<span>{{ line }}</span></li>{% endfor %}</ul>
+</section>
+
+<section aria-labelledby="docs">
+  <h2 id="docs">Documents you need</h2>
+  <p>Each file must be a PDF, JPEG or PNG of 200 KB or less.</p>
+  <ul class="ticks">{% for line in service.documents_note %}<li>{{ icon("doc") }}<span>{{ line }}</span></li>{% endfor %}</ul>
+</section>
+
+<section aria-labelledby="steps-h">
+  <h2 id="steps-h">Steps</h2>
+  <ol class="plain-steps">{% for s in service.steps %}<li>{{ s.title }}</li>{% endfor %}<li>Pay the fee and submit with an OTP</li></ol>
+</section>
+
+<div class="cta-row">
+  <a class="btn btn--primary btn--large" id="btn-apply" href="/services/{{ service.code }}/apply">Apply online{{ icon("arrow") }}</a>
+  {% if not viewer %}<p class="muted">You will be asked to log in first.</p>{% endif %}
+</div>
+{% endblock %}

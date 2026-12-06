@@ -19,7 +19,7 @@ from app.config import get_settings
 from app.events import bus
 from app.gemini import live_client
 from app.telemetry.latency import latency
-from app.voice.prompts import SYSTEM_INSTRUCTION
+from app.voice.prompts import SYSTEM_INSTRUCTION, V2_SYSTEM_INSTRUCTION
 from app.voice.tools import TOOLS
 
 log = logging.getLogger(__name__)
@@ -27,12 +27,16 @@ SendBytes = Callable[[bytes], Awaitable[None]]
 SendJson = Callable[[dict[str, Any]], Awaitable[None]]
 
 
-def live_config(resume_handle: str | None = None) -> types.LiveConnectConfig:
+V2_ROLES = frozenset({"citizen", "csc_operator", "district_officer", "platform_admin"})
+
+
+def live_config(resume_handle: str | None = None, system_instruction: str = SYSTEM_INSTRUCTION,
+                tools: list[types.Tool] | None = None) -> types.LiveConnectConfig:
     s = get_settings()
     return types.LiveConnectConfig(
         response_modalities=[types.Modality.AUDIO],
-        system_instruction=SYSTEM_INSTRUCTION,
-        tools=TOOLS,
+        system_instruction=system_instruction,
+        tools=TOOLS if tools is None else tools,
         speech_config=types.SpeechConfig(
             voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=s.voice_name))
         ),
@@ -55,8 +59,13 @@ def live_config(resume_handle: str | None = None) -> types.LiveConnectConfig:
 
 
 class LiveCaseSession:
-    def __init__(self, supervisor: Supervisor, case_id: str, send_bytes: SendBytes, send_json: SendJson):
+    def __init__(self, supervisor: Supervisor, case_id: str, send_bytes: SendBytes, send_json: SendJson,
+                 router: Any = None, user: Any = None):
+        from app.assistant.tools import ToolRouter
+
         self.sup, self.case_id = supervisor, case_id
+        self.router = router or ToolRouter(supervisor)
+        self.user = user
         self.send_bytes, self.send_json = send_bytes, send_json
         self.audio_in: asyncio.Queue[bytes | None] = asyncio.Queue(maxsize=200)
         self.transcript: list[tuple[str, str]] = []
@@ -66,6 +75,10 @@ class LiveCaseSession:
         self._session: Any = None
         self._resume_handle: str | None = None
         self._closed = asyncio.Event()
+        # Transcript lines are also stored as messages (modality "live") in the case conversation. Writes run as
+        # tracked tasks so a session never leaves an un-awaited task behind (they are awaited on close).
+        self._writes: set[asyncio.Task[Any]] = set()
+        self._conversation_id: str | None = None
 
     # ------------------------------------------------------------------ client input
     async def push_audio(self, pcm16k: bytes) -> None:
@@ -88,6 +101,8 @@ class LiveCaseSession:
 
     def close(self) -> None:
         self._closed.set()
+        if self.audio_in.full():  # a full queue must not stop close() (QueueFull would skip the caller's cleanup)
+            self.audio_in.get_nowait()
         self.audio_in.put_nowait(None)
 
     # ------------------------------------------------------------------ main loop
@@ -105,11 +120,37 @@ class LiveCaseSession:
                     await asyncio.sleep(0.5)
         finally:
             self.sup.detach_notifier(self.case_id)
+            await self.flush_writes()
+
+    # ------------------------------------------------------------------ 2.0 vs prototype cases
+    def _role(self) -> str:
+        """The signed-in role's tools for a 2.0 case (legacy open-API users act as a CSC operator)."""
+        role = getattr(self.user, "role", None)
+        if self.user is None or getattr(self.user, "legacy", False) or role not in V2_ROLES:
+            return "csc_operator"
+        return str(role)
+
+    async def _v2_case(self) -> Any:
+        """The case when it is a 2.0 case (has a client), else None (prototype case: the concierge tools)."""
+        case = await self.sup.repo.get_case(self.case_id)
+        return case if case is not None and case.client_id is not None else None
+
+    async def config(self) -> types.LiveConnectConfig:
+        case = await self._v2_case()
+        if case is None:
+            return live_config(self._resume_handle)
+        from app.core import core
+
+        scheme = core.cases.scheme_of(case) if core.cases is not None else None
+        decls = self.router.declarations(self._role(), scheme)
+        return live_config(self._resume_handle, V2_SYSTEM_INSTRUCTION,
+                           [types.Tool(function_declarations=decls)] if decls else [])
 
     async def _run_once(self) -> None:
         s = get_settings()
+        config = await self.config()
         with latency.span("voice.connect"):
-            cm = live_client().aio.live.connect(model=s.live_model, config=live_config(self._resume_handle))
+            cm = live_client().aio.live.connect(model=s.live_model, config=config)
             session = await cm.__aenter__()
         self._session = session
         bus.publish(self.case_id, "voice_status", {"state": "live", "model": s.live_model})
@@ -144,8 +185,10 @@ class LiveCaseSession:
     async def _handle(self, session: Any, msg: types.LiveServerMessage) -> None:
         if msg.session_resumption_update and msg.session_resumption_update.new_handle:
             self._resume_handle = msg.session_resumption_update.new_handle
-        if msg.tool_call:
-            asyncio.create_task(self._run_tools(session, msg.tool_call))
+        if msg.tool_call:  # tracked: an unreferenced task can be garbage-collected mid-call
+            task = asyncio.create_task(self._run_tools(session, msg.tool_call))
+            self._writes.add(task)
+            task.add_done_callback(self._writes.discard)
         sc = msg.server_content
         if sc is None:
             return
@@ -180,6 +223,47 @@ class LiveCaseSession:
         self._partial[speaker] = ""
         self.transcript.append((speaker, text))
         bus.publish(self.case_id, "transcript", {"speaker": speaker, "text": text})
+        try:
+            task = asyncio.get_running_loop().create_task(self._persist(speaker, text))
+        except RuntimeError:  # no running loop (sync unit tests)
+            return
+        self._writes.add(task)
+        task.add_done_callback(self._writes.discard)
+
+    async def record_line(self, speaker: str, text: str) -> None:
+        """Text fallback / eval replay: one transcript line, stored like a spoken one."""
+        self.transcript.append((speaker, text))
+        bus.publish(self.case_id, "transcript", {"speaker": speaker, "text": text})
+        await self._persist(speaker, text)
+
+    async def flush_writes(self, timeout: float = 5.0) -> None:
+        if self._writes:
+            await asyncio.wait(set(self._writes), timeout=timeout)
+
+    async def _persist(self, speaker: str, text: str) -> None:
+        """Store a transcript line in the case's latest conversation (created on first use)."""
+        from app.core import core
+
+        if core.conversations is None or core.repo is None:
+            return
+        try:
+            if self._conversation_id is None:
+                convs = await core.conversations.for_case(self.case_id)
+                if convs:
+                    self._conversation_id = max(convs, key=lambda c: c.updated_at or c.created_at).id
+                else:
+                    case = await core.repo.get_case(self.case_id)
+                    if case is None:
+                        return
+                    user_id = None if self.user is None or getattr(self.user, "legacy", False) else self.user.id
+                    conv = await core.conversations.create(user_id, case.client_id, self.case_id)
+                    self._conversation_id = conv.id
+            role = "user" if speaker == "citizen" else "assistant"
+            user_id = self.user.id if role == "user" and self.user is not None and \
+                not getattr(self.user, "legacy", False) else None
+            await core.conversations.add(self._conversation_id, role, text, modality="live", user_id=user_id)
+        except Exception:  # a transcript write must never break the live call
+            log.exception("could not store a live transcript line for case %s", self.case_id)
 
     def transcript_text(self) -> str:
         lines = [f"{'Citizen' if s == 'citizen' else 'Vakriti'}: {t}" for s, t in self.transcript]
@@ -206,24 +290,21 @@ class LiveCaseSession:
         return types.FunctionResponse(id=fc.id, name=name, response={"result": json.loads(json.dumps(result, default=str))})
 
     async def call_tool(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
-        sup, cid = self.sup, self.case_id
-        match name:
-            case "record_consent":
-                return await sup.record_consent(cid, args.get("language", "ta"))
-            case "extract_case_entities":
-                self._flush("citizen")
-                return await sup.extract_case_entities(cid, self.transcript_text())
-            case "update_case_facts":
-                return await sup.update_case_facts(cid, args)
-            case "check_eligibility":
-                return await sup.check_eligibility(cid, args.get("scheme"))
-            case "verify_documents":
-                return await sup.verify_documents(cid)
-            case "read_back":
-                return await sup.read_back(cid)
-            case "confirm_read_back":
-                return await sup.confirm_read_back(cid, args["proposal_id"], bool(args.get("confirmed")),
-                                                   args.get("corrections") or None)
-            case "get_case_status":
-                return await sup.get_case_status(cid)
-        return {"error": f"unknown tool {name}"}
+        """Every live-voice tool call goes through the ToolRouter. A 2.0 case gets the signed-in role's tools
+        (authority: role:<role>; facts validated, drafts only); a prototype case the concierge tools."""
+        from app.assistant.tools import ToolContext
+
+        case = await self._v2_case()
+        if case is not None:
+            lang = case.language if case.language in {"en", "ta", "hi"} else "en"
+            ctx = ToolContext(case_id=self.case_id, user=self.user, role=self._role(), channel="voice",
+                              language=lang, client_id=case.client_id)
+            result = await self.router.call(ctx, name, args)
+            for card in ctx.cards:  # approval / hold cards show on the screen beside the call
+                bus.publish(self.case_id, "card", card)
+            return result
+        if name == "extract_case_entities":
+            self._flush("citizen")
+        ctx = ToolContext(case_id=self.case_id, user=self.user, role="concierge", channel="voice",
+                          transcript=self.transcript_text)
+        return await self.router.call(ctx, name, args)

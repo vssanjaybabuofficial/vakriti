@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, csrf, error_box with context %}
+{% block title %}{{ step.title }} – {{ service.name }}{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol>
+    <li><a href="/">Home</a></li>
+    <li><a href="/services/{{ service.code }}">{{ service.name }}</a></li>
+    <li aria-current="page">Apply</li>
+  </ol>
+</nav>
+
+<nav class="steps" aria-label="Application steps">
+  <p class="steps__count">Step {{ step.number }} of {{ steps|length }}</p>
+  <ol class="steps__list">
+    {% for s in steps %}
+    {% set done = app and s.number < step.number %}
+    <li class="steps__item{% if s.number == step.number %} is-current{% elif done %} is-done{% endif %}"{% if s.number == step.number %} aria-current="step"{% endif %}>
+      {% if app and s.number != step.number %}
+      <a href="/services/{{ service.code }}/apply?draft={{ app.draft_ref }}&amp;step={{ s.number }}" class="steps__link">
+      {% else %}<span class="steps__link">{% endif %}
+        <span class="steps__dot">{% if done %}{{ icon("check") }}<span class="visually-hidden">Done: </span>{% else %}{{ s.number }}{% endif %}</span>
+        <span class="steps__label">{{ s.title }}</span>
+      {% if app and s.number != step.number %}</a>{% else %}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+</nav>
+
+<h1 id="page-title">{{ step.title }}</h1>
+<p class="service-line">{{ service.name }}{% if app %} · <span class="draft-ref-muted" data-draft-ref="{{ app.draft_ref }}">Draft {{ app.draft_ref }}</span>{% endif %}</p>
+
+{% if saved and app %}
+<div id="draft-saved" class="notice notice--success" role="status">
+  {{ icon("check") }}
+  <p>Draft saved. Your reference is <span id="draft-ref">{{ app.draft_ref }}</span>. You can finish it later from <a href="/my">My applications</a>.</p>
+</div>
+{% endif %}
+
+{% if errors %}
+{% set items = [] %}
+{% for f in step.fields if errors.get(f.name) %}{% set _ = items.append(("#f-" ~ f.name, errors[f.name])) %}{% endfor %}
+{{ error_box("", items) }}
+{% endif %}
+
+{% if step.intro %}<p class="lede">{{ step.intro }}</p>{% endif %}
+
+<form method="post" action="/services/{{ service.code }}/apply" class="form" novalidate{% if step.is_upload %} enctype="multipart/form-data"{% endif %}>
+  {{ csrf() }}
+  <input type="hidden" name="step" value="{{ step.number }}">
+  {% if app %}<input type="hidden" name="draft_ref" value="{{ app.draft_ref }}">{% endif %}
+
+  {% if step.number < 4 %}
+  <fieldset class="form__group">
+    <legend class="visually-hidden">{{ step.title }}</legend>
+    {% for f in step.fields %}
+    {% set id = fid(f.name) %}
+    {% set err = errors.get(f.name) %}
+    {% set described = ([id ~ "-hint"] if f.hint or not f.required else []) + ([id ~ "-error"] if err else []) %}
+    <div class="field{% if err %} field--error{% endif %}{% if f.type == 'file' %} field--file{% endif %}" data-field="{{ f.name }}">
+      <label for="{{ id }}">{{ f.label }}</label>
+      {% if f.hint or not f.required %}
+      <p class="field__hint" id="{{ id }}-hint">{% if not f.required %}Optional. {% endif %}{% if f.hint and f.hint != "Optional" %}{{ f.hint }}{% endif %}</p>
+      {% endif %}
+      {% if err %}<p class="field__error" id="{{ id }}-error">{{ icon("alert") }}<span>{{ err }}</span></p>{% endif %}
+
+      {% if f.type == "select" %}
+      <select id="{{ id }}" name="{{ f.name }}"{% if f.required %} aria-required="true"{% endif %}{% if err %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described|join(' ') }}"{% endif %}>
+        <option value="">Select</option>
+        {% for value, text in f.options %}
+        <option value="{{ value }}"{% if values.get(f.name) == value %} selected{% endif %}>{{ text }}</option>
+        {% endfor %}
+      </select>
+      {% elif f.type == "textarea" %}
+      <textarea id="{{ id }}" name="{{ f.name }}" rows="3" maxlength="{{ f.maxlength }}"{% if f.autocomplete %} autocomplete="{{ f.autocomplete }}"{% endif %}{% if f.required %} aria-required="true"{% endif %}{% if err %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described|join(' ') }}"{% endif %}>{{ values.get(f.name, "") }}</textarea>
+      {% elif f.type == "file" %}
+      {% set existing = files.get(f.name) %}
+      {% if existing %}
+      <p class="file-current" id="{{ id }}-current">{{ icon("doc") }}<span><span class="file-current__name">{{ existing.filename }}</span> · {{ (existing.size / 1024)|round(0, 'ceil')|int }} KB uploaded. Choose a new file only to replace it.</span></p>
+      {% endif %}
+      <input type="file" id="{{ id }}" name="{{ f.name }}" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"{% if f.required and not existing %} aria-required="true"{% endif %}{% if err %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described|join(' ') }}"{% endif %}>
+      {% else %}
+      <input type="{{ 'date' if f.type == 'date' else ('tel' if f.type == 'tel' else 'text') }}" id="{{ id }}" name="{{ f.name }}" value="{{ values.get(f.name, '') }}" maxlength="{{ f.maxlength }}"
+        {%- if f.type == 'date' %} placeholder="YYYY-MM-DD"{% endif %}
+        {%- if f.autocomplete %} autocomplete="{{ f.autocomplete }}"{% endif %}
+        {%- if f.inputmode %} inputmode="{{ f.inputmode }}"{% endif %}
+        {%- if f.name == 'ifsc' %} autocapitalize="characters" spellcheck="false"{% endif %}
+        {%- if f.required %} aria-required="true"{% endif %}
+        {%- if err %} aria-invalid="true"{% endif %}
+        {%- if described %} aria-describedby="{{ described|join(' ') }}"{% endif %}>
+      {% endif %}
+      {% if f.name == "package" %}
+      <details class="rates">
+        <summary>Package rates</summary>
+        <table class="table table--compact">
+          <caption class="visually-hidden">Maximum claim amount for each package</caption>
+          <thead><tr><th scope="col">Procedure / Package</th><th scope="col" class="num">Rate (Rs)</th></tr></thead>
+          <tbody>
+          {% for name, rate in packages.items() %}<tr><td>{{ name }}</td><td class="num">{{ rate|inr }}</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </details>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </fieldset>
+
+  {% else %}
+  {# ---- Review ---- #}
+  {% if missing %}
+  <div id="review-missing" class="notice notice--warning" role="status">
+    {{ icon("alert") }}
+    <div>
+      <h2 class="notice__title">Still to complete</h2>
+      <ul class="notice__list">
+        {% for step_no, label in missing %}
+        <li><a href="/services/{{ service.code }}/apply?draft={{ app.draft_ref }}&amp;step={{ step_no }}">{{ label }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endif %}
+
+  {% for s in steps if s.number < 4 %}
+  <section class="review" aria-labelledby="review-{{ s.number }}">
+    <div class="review__head">
+      <h2 id="review-{{ s.number }}">{{ s.title }}</h2>
+      <a href="/services/{{ service.code }}/apply?draft={{ app.draft_ref }}&amp;step={{ s.number }}" class="review__change">Change<span class="visually-hidden"> {{ s.title }}</span></a>
+    </div>
+    <dl class="review__list">
+      {% for f in s.fields %}
+      <div class="review__row" data-field="{{ f.name }}">
+        <dt>{{ f.label }}</dt>
+        {% if f.type == "file" %}
+        {% set existing = files.get(f.name) %}
+        <dd>{% if existing %}{{ icon("doc") }} {{ existing.filename }}{% elif f.required %}<span class="missing">Not uploaded</span>{% else %}<span class="muted">Not provided</span>{% endif %}</dd>
+        {% else %}
+        {% set v = values.get(f.name) %}
+        <dd>{% if v %}{% if f.name == 'other_pension' %}{{ 'Yes' if v == 'yes' else 'No' }}{% elif f.validator == 'money' %}Rs {{ v|inr }}{% else %}{{ v }}{% endif %}{% elif f.required %}<span class="missing">Not filled</span>{% else %}<span class="muted">Not provided</span>{% endif %}</dd>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </dl>
+  </section>
+  {% endfor %}
+
+  <section class="review review--fee" aria-labelledby="review-fee">
+    <div class="review__head"><h2 id="review-fee">Fee</h2></div>
+    <dl class="review__list">
+      <div class="review__row"><dt>Application fee</dt><dd>₹{{ service.fee }}{% if app.fee_paid %} · <span class="ok">{{ icon("check") }} Paid ({{ app.payment_ref }})</span>{% elif service.fee == 0 %} · No fee for this service{% endif %}</dd></div>
+    </dl>
+  </section>
+
+  {% if is_delegate %}
+  <div class="notice notice--info" id="left-for-citizen">
+    {{ icon("info") }}
+    <p>This draft is ready for the account holder. They must log in to check it, pay and submit with their own OTP.</p>
+  </div>
+  {% else %}
+  <div class="final-actions">
+    <h2 class="visually-hidden">Pay and submit</h2>
+    {% if service.fee > 0 and not app.fee_paid %}
+    <a id="btn-pay" class="btn btn--primary{% if missing %} is-disabled{% endif %}" href="/pay/{{ app.draft_ref }}"{% if missing %} aria-disabled="true"{% endif %}>{{ icon("pay") }}Pay ₹{{ service.fee }} (demo)</a>
+    <a id="btn-submit" class="btn btn--secondary{% if missing %} is-disabled{% endif %}" href="/submit/{{ app.draft_ref }}"{% if missing %} aria-disabled="true"{% endif %}>Submit application</a>
+    <p class="final-actions__note">Pay the fee first, then submit with an OTP.</p>
+    {% else %}
+    {% if not app.fee_paid %}
+    <a id="btn-pay" class="btn btn--secondary{% if missing %} is-disabled{% endif %}" href="/pay/{{ app.draft_ref }}"{% if missing %} aria-disabled="true"{% endif %}>{{ icon("pay") }}Pay ₹{{ service.fee }} (demo)</a>
+    {% endif %}
+    <a id="btn-submit" class="btn btn--primary{% if missing %} is-disabled{% endif %}" href="/submit/{{ app.draft_ref }}"{% if missing %} aria-disabled="true"{% endif %}>Submit application{{ icon("arrow") }}</a>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% endif %}
+
+  <div class="form__actions">
+    {% if step.number < 4 %}
+    <button type="submit" name="action" value="next" id="btn-next" class="btn btn--primary">Next{{ icon("arrow") }}</button>
+    {% endif %}
+    <button type="submit" name="action" value="save" id="btn-save-draft" class="btn btn--secondary">{{ icon("save") }}Save draft</button>
+    {% if step.number > 1 %}
+    <button type="submit" name="action" value="back" id="btn-back" class="btn btn--quiet">{{ icon("back") }}Back</button>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, csrf, error_box, text_input with context %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="auth">
+  <h1 id="page-title">Log in</h1>
+  <p class="lede">Use your mobile number and password. Next, we will show you a one-time password (OTP).</p>
+
+  {% if registered %}
+  <div class="notice notice--success" role="status" id="registered">{{ icon("check") }}<p>Your account is ready. Log in to continue.</p></div>
+  {% endif %}
+  {% if error %}{{ error_box(error) }}{% endif %}
+
+  <form method="post" action="/login" class="form" novalidate>
+    {{ csrf() }}
+    <input type="hidden" name="next" value="{{ next }}">
+    {{ text_input("mobile", "Mobile Number", "f-mobile", value=mobile or "", type="tel", hint="10 digits, without +91", autocomplete="tel-national", inputmode="numeric", maxlength=10) }}
+    <div class="field" data-field="password">
+      <label for="f-password">Password</label>
+      <input type="password" id="f-password" name="password" autocomplete="current-password" aria-required="true" maxlength="128">
+    </div>
+    <div class="form__actions">
+      <button type="submit" id="btn-login" class="btn btn--primary">Continue{{ icon("arrow") }}</button>
+    </div>
+  </form>
+
+  <div class="auth__aside">
+    <p>New here? <a href="/register" id="link-register">Create an account</a></p>
+    {% if settings.dev_otp %}
+    <p class="muted" id="demo-accounts">Demo accounts: 9000000001 or 9000000002, password demo1234.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

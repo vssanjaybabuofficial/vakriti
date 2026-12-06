@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, csrf, error_box with context %}
+{% block title %}Enter OTP{% endblock %}
+{% block content %}
+<div class="auth">
+  <h1 id="page-title">Enter OTP</h1>
+  <p class="lede" id="otp-sent">We sent a 6-digit OTP to {{ masked }}. It is valid for 5 minutes.</p>
+
+  {% if dev_code %}
+  <div class="dev-otp" role="note">
+    <span class="dev-otp__label">Demo mode, no SMS is sent. Your OTP is</span>
+    <strong id="dev-otp">{{ dev_code }}</strong>
+  </div>
+  {% endif %}
+  {% if info %}<div class="notice notice--success" role="status">{{ icon("check") }}<p>{{ info }}</p></div>{% endif %}
+  {% if error %}{{ error_box(error) }}{% endif %}
+
+  <form method="post" action="/login/otp" class="form" novalidate>
+    {{ csrf() }}
+    <div class="field" data-field="otp">
+      <label for="f-otp">OTP</label>
+      <input type="text" id="f-otp" name="otp" class="input--otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" aria-required="true">
+    </div>
+    <div class="form__actions">
+      <button type="submit" id="btn-verify-otp" class="btn btn--primary">Verify and log in{{ icon("arrow") }}</button>
+    </div>
+  </form>
+  <form method="post" action="/login/otp/resend" class="form--link">
+    {{ csrf() }}
+    <button type="submit" id="btn-resend-otp" class="btn-link">Resend OTP</button>
+  </form>
+</div>
+{% endblock %}

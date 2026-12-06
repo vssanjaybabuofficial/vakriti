@@ -1,0 +1,86 @@
+/* Vakriti design tokens. Source of truth: Docs/DESIGN.md (keep both in step). */
+:root {
+  /* Type families: one family across Latin, Tamil and Devanagari (self-hosted via @fontsource). */
+  --font-sans: "Noto Sans", "Noto Sans Tamil", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Type scale (rem, ratio ~1.2). Body never below 16px. */
+  --text-xs: 0.8125rem;  /* 13px: only for tabular metadata, never for sentences */
+  --text-sm: 0.875rem;   /* 14px: secondary labels, chips */
+  --text-md: 1rem;       /* 16px: body, inputs, buttons */
+  --text-lg: 1.125rem;   /* 18px: panel titles */
+  --text-xl: 1.375rem;   /* 22px: page titles */
+  --text-2xl: 1.75rem;   /* 28px: KPI numbers */
+  --leading-body: 1.6;   /* Tamil vowel signs need room */
+  --leading-tight: 1.3;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 600;
+
+  /* Colour: brief values, plus AA-safe text shades where the brief colour fails as text. */
+  --color-primary: #0F5F5C;
+  --color-primary-hover: #0B4C4A;
+  --color-primary-press: #083B39;
+  --color-on-primary: #FFFFFF;
+  --color-primary-tint: #E3EFEE;
+  --color-primary-tint-strong: #C9E0DE;
+  --color-accent: #E8A33D;          /* fill only; text on it is ink */
+  --color-accent-tint: #FBEFD9;
+  --color-ink: #1B1F23;
+  --color-muted: #5B6470;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #EEF1EE;       /* sidebar, toolbars: second neutral layer */
+  --color-bg: #F6F7F5;
+  --color-line: #E3E6E1;            /* dividers (decorative) */
+  --color-line-strong: #8A929C;     /* input borders: 3:1 against surface */
+  --color-success: #1E7B45;
+  --color-success-tint: #EAF5EE;
+  --color-warning: #B26A00;         /* icons, borders, fills */
+  --color-warning-ink: #8A5200;     /* warning text: 6.3:1 on white (brief #B26A00 is 4.2:1) */
+  --color-warning-tint: #FBF0DC;
+  --color-danger: #B3261E;
+  --color-danger-hover: #93201A;
+  --color-danger-tint: #F9E3E1;
+  --color-info-tint: #E6EEF6;
+  --color-info-ink: #1F4E79;
+  --color-focus: #0F5F5C;
+  --color-selection: #C9E0DE;
+
+  /* Spacing: 4px base. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Shape */
+  --radius-sm: 8px;    /* inputs, chips inside cards */
+  --radius-md: 12px;   /* cards, panels, dialogs */
+  --radius-pill: 999px;
+
+  /* Elevation: one soft level, plus one for overlays. */
+  --shadow-1: 0 1px 2px rgba(27, 31, 35, 0.06), 0 2px 8px rgba(27, 31, 35, 0.05);
+  --shadow-overlay: 0 8px 24px rgba(27, 31, 35, 0.16), 0 2px 6px rgba(27, 31, 35, 0.08);
+
+  /* Targets */
+  --target-min: 48px;
+  --target-compact: 40px; /* dense tables only, never the main action */
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+
+  /* Layout */
+  --sidebar-w: 248px;
+  --content-max: 1280px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+  }
+}

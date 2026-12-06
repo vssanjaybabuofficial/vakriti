@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon with context %}
+{% block title %}Home{% endblock %}
+{% block main %}
+<section class="intro">
+  <div class="wrap intro__inner">
+    <div class="intro__text">
+      <h1 id="page-title">Apply for services online</h1>
+      <p class="lede">Fill in a form, upload your documents and track your application. You can save a draft at any step and finish it later.</p>
+      <form class="track-quick" action="/track" method="get" role="search">
+        <label for="f-quick-arn">Track an application</label>
+        <div class="track-quick__row">
+          <input type="text" id="f-quick-arn" name="arn" placeholder="DS-DIC-2026-01234" autocomplete="off" spellcheck="false" autocapitalize="characters">
+          <button type="submit" class="btn btn--secondary">{{ icon("search") }}Track</button>
+        </div>
+      </form>
+    </div>
+    <ol class="how" aria-label="How it works">
+      <li><span class="how__n">1</span><span><strong>Fill the form.</strong> Three short steps.</span></li>
+      <li><span class="how__n">2</span><span><strong>Upload documents.</strong> PDF, JPEG or PNG, up to 200 KB each.</span></li>
+      <li><span class="how__n">3</span><span><strong>Pay and submit.</strong> Confirm with an OTP and get your ARN.</span></li>
+    </ol>
+  </div>
+</section>
+
+<div class="wrap page">
+  {% if request.query_params.get('logged_out') %}
+  <div class="notice notice--success" role="status" id="logged-out">{{ icon("check") }}<p>You have logged out.</p></div>
+  {% endif %}
+  <div class="home-grid">
+    <section id="services" aria-labelledby="services-title" class="catalogue">
+      <h2 id="services-title">Services</h2>
+      <ul class="service-list">
+        {% for s in services.values() %}
+        <li class="service-row" data-service="{{ s.code }}">
+          <div class="service-row__main">
+            <h3><a href="/services/{{ s.code }}" id="service-{{ s.code }}">{{ s.name }}</a></h3>
+            <p>{{ s.summary }}</p>
+            <p class="service-row__meta"><span>{{ s.department }}</span><span>Fee: {% if s.fee %}₹{{ s.fee }}{% else %}Free{% endif %}</span><span>{{ s.processing_time }}</span></p>
+          </div>
+          <a class="btn btn--primary service-row__apply" href="/services/{{ s.code }}/apply" id="apply-{{ s.code }}">Apply<span class="visually-hidden"> for {{ s.name }}</span>{{ icon("arrow") }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <aside class="announcements" aria-labelledby="ann-title">
+      <h2 id="ann-title">Announcements</h2>
+      <ul>
+        {% for when, text in announcements %}
+        <li><time>{{ when }}</time><p>{{ text }}</p></li>
+        {% endfor %}
+      </ul>
+    </aside>
+  </div>
+</div>
+{% endblock %}

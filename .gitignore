@@ -13,3 +13,38 @@ __pycache__/
 .ruff_cache/
 .DS_Store
 Docs/VakritiGoogleIdeaSubmission.pdf
+
+# ---- Vakriti 2.0
+# env files: only the *.example templates are committed
+.env.*
+!.env.example
+!.env.secrets.local.example
+Backend/.env.secrets.local
+*.db-journal
+# Node / builds
+node_modules/
+Mobile/dist/
+Mobile/.expo/
+Mobile/web-build/
+*.tsbuildinfo
+# Firebase / Android config (keep out of git; google-services.json goes to EAS file secrets)
+google-services.json
+.firebaserc
+.firebase/
+firebase-debug.log*
+# Portal local state
+Portal/uploads/
+Portal/.keys/
+*.pem
+# Local tooling
+Portal/.venv/
+# Live test output (e2e suite, web smoke screenshots)
+e2e/**/results/
+e2e/**/shots/
+test-results/
+playwright-report/
+# Local Claude Code settings
+.claude/settings.local.json
+# Local tool caches
+.impeccable/
+.vscode/settings.json

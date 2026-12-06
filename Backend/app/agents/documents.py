@@ -72,7 +72,7 @@ def cross_check_names(beneficiary: str, docs: dict[str, dict[str, Any]], thresho
     return mismatches
 
 
-AFFIDAVIT_SYSTEM = """Draft a short self-declaration affidavit (English, formal, Tamil Nadu format) stating
+AFFIDAVIT_SYSTEM = """Draft a short self-declaration affidavit (English, formal, Demo State format) stating
 that the different spellings refer to one and the same person. Include placeholders [SIGNATURE], [DATE],
 [PLACE]. Do not include Aadhaar numbers. Plain text, under 180 words."""
 

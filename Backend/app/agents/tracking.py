@@ -1,4 +1,4 @@
-"""Tracking agent: polls portal status every 5-7 days, chases queries on WhatsApp, drafts CPGRAMS
+"""Tracking agent: polls portal status every 5-7 days, chases queries on WhatsApp, drafts demo
 grievances on SLA breach (operator approves). Uses a simulated clock so the demo can 'skip ahead 7 days'.
 
 The due-case sweep is a bounded harness loop (run_loop); each portal status check and grievance draft is a
@@ -24,8 +24,9 @@ from app.store.repo import Repo
 log = logging.getLogger(__name__)
 
 SLA_DAYS = {"submitted": 7, "under_review": 15, "query_raised": 7}
-GRIEVANCE_SYSTEM = """Draft a concise, polite CPGRAMS grievance (English, <150 words) about a delayed Tamil Nadu
-CMCHIS claim. Include ARN, scheme, dates and current status. No Aadhaar numbers. Plain text."""
+GRIEVANCE_SYSTEM = """Draft a concise, polite grievance for the demo grievance inbox (English, <150 words) about a
+delayed Demo State welfare application. Include ARN, scheme, dates and current status. No Aadhaar numbers. Plain
+text."""
 
 
 class SimClock:
@@ -140,7 +141,7 @@ class Tracker:
 
     async def _escalate(self, case_id: str, case: Any, status: dict[str, Any], age: int) -> None:
         prompt = (f"ARN {case.arn}; scheme {case.scheme}; submitted {age} days ago; status '{status['text']}'; "
-                  f"beneficiary {case.facts.get('beneficiary_name', '')}; district {case.facts.get('district', 'Chennai')}.")
+                  f"beneficiary {case.facts.get('beneficiary_name', '')}; district {case.facts.get('district', 'North District')}.")
 
         async def act(attempt: int, feedback: list[str]) -> str:
             extra = ("\nYour previous draft was rejected: " + "; ".join(feedback)) if feedback else ""
@@ -155,6 +156,6 @@ class Tracker:
 
         drafted = await run_step("draft_grievance", case_id, act, grounded, 2, agent="agent:tracking", fallback=template)
         draft = drafted.value or await template([])
-        req = self.hitl.open(case_id, HitlKind.ESCALATION, "SLA breached: approve CPGRAMS grievance?", draft=draft,
+        req = self.hitl.open(case_id, HitlKind.ESCALATION, "SLA breached: approve the grievance?", draft=draft,
                              age_days=age)
         await self.repo.append(case_id, "grievance_drafted", "agent:tracking", {"age_days": age, "hitl": req.id})

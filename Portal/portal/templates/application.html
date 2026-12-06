@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, status_pill, csrf, error_box with context %}
+{% block title %}{{ app.draft_ref }} – {{ service.name }}{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol><li><a href="/my">My applications</a></li><li aria-current="page">{{ app.arn or app.draft_ref }}</li></ol>
+</nav>
+<h1 id="page-title">{{ service.name }}</h1>
+
+{% if paid %}<div class="notice notice--success" role="status">{{ icon("check") }}<p>Payment received.</p></div>{% endif %}
+{% if responded %}<div class="notice notice--success" role="status" id="query-responded">{{ icon("check") }}<p>Thank you. Your reply has been sent to the office.</p></div>{% endif %}
+{% if error %}{{ error_box(error) }}{% endif %}
+
+<dl class="facts" id="application-summary" data-draft-ref="{{ app.draft_ref }}" data-state="{{ app.state }}">
+  <div><dt>Draft reference</dt><dd class="mono">{{ app.draft_ref }}</dd></div>
+  {% if app.arn %}<div><dt>ARN</dt><dd class="mono"><strong id="arn">{{ app.arn }}</strong></dd></div>{% endif %}
+  <div><dt>Status</dt><dd><span id="status" data-status="{{ app.status }}">{{ status_pill(app.status) }}</span></dd></div>
+  <div><dt>Fee</dt><dd>₹{{ app.fee_amount }}{% if app.fee_paid %} · Paid{% elif app.fee_amount %} · Not paid{% endif %}</dd></div>
+  <div><dt>Prepared by</dt><dd data-created-by="{{ app.created_by }}">{{ "Assistant (draft)" if app.created_by != "self" else "You" }}</dd></div>
+  <div><dt>Last updated</dt><dd>{{ app.updated_at.strftime('%d %b %Y, %H:%M') }} UTC</dd></div>
+</dl>
+
+{% if app.state == "draft" %}
+<section aria-labelledby="next-h" class="next-step">
+  <h2 id="next-h">What to do next</h2>
+  {% if missing %}
+  <p>Some details are still missing: {{ missing|map(attribute=1)|join(", ") }}.</p>
+  {% elif is_delegate %}
+  <p>The draft is complete. The account holder must log in to pay and submit.</p>
+  {% else %}
+  <p>Your draft is complete. Check it once more, then pay and submit.</p>
+  {% endif %}
+  <div class="cta-row">
+    <a class="btn btn--primary" id="btn-continue" href="/services/{{ app.service_code }}/apply?draft={{ app.draft_ref }}&amp;step={{ 4 if not missing else missing[0][0] }}">{{ "Review draft" if not missing else "Continue draft" }}{{ icon("arrow") }}</a>
+    <a class="btn btn--secondary" href="/services/{{ app.service_code }}/apply?draft={{ app.draft_ref }}&amp;step=1">Edit from the start</a>
+  </div>
+</section>
+{% else %}
+<section aria-labelledby="progress-h">
+  <h2 id="progress-h">Progress</h2>
+  {% include "timeline.html" %}
+</section>
+
+{% if app.query_text %}
+<section id="query" aria-labelledby="query-h" class="query">
+  <h2 id="query-h">Query from the office</h2>
+  <blockquote id="query-text">{{ app.query_text }}</blockquote>
+  {% if app.query_response %}
+  <p><strong>Your reply:</strong> <span id="query-response-text">{{ app.query_response }}</span></p>
+  {% elif app.status == "query_raised" and not is_delegate %}
+  <form method="post" action="/my/applications/{{ app.draft_ref }}/respond" class="form" novalidate>
+    {{ csrf() }}
+    <div class="field" data-field="query_response">
+      <label for="f-query_response">Your Reply</label>
+      <p class="field__hint" id="f-query_response-hint">Answer in a few words. At least 5 characters.</p>
+      <textarea id="f-query_response" name="query_response" rows="4" maxlength="1000" aria-required="true" aria-describedby="f-query_response-hint"></textarea>
+    </div>
+    <div class="form__actions">
+      <button type="submit" id="btn-respond-query" class="btn btn--primary">Send reply</button>
+    </div>
+  </form>
+  {% elif app.status == "query_raised" %}
+  <p class="muted">Only the account holder can reply to the query.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endif %}
+
+<section aria-labelledby="details-h">
+  <h2 id="details-h">Details</h2>
+  {% for s in service.steps if s.number < 4 %}
+  <h3 class="sub">{{ s.title }}</h3>
+  <dl class="review__list">
+    {% for f in s.fields %}
+    <div class="review__row">
+      <dt>{{ f.label }}</dt>
+      {% if f.type == "file" %}
+      <dd>{% if app.files.get(f.name) %}{{ icon("doc") }} {{ app.files[f.name].filename }}{% else %}<span class="muted">Not uploaded</span>{% endif %}</dd>
+      {% else %}
+      {% set v = app.data.get(f.name) %}
+      <dd>{% if not v %}—{% elif f.name == 'other_pension' %}{{ 'Yes' if v == 'yes' else 'No' }}{% elif f.validator == 'money' %}Rs {{ v|inr }}{% else %}{{ v }}{% endif %}</dd>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </dl>
+  {% endfor %}
+</section>
+{% endblock %}

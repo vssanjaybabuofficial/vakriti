@@ -29,7 +29,7 @@ AUTHORITY: dict[str, frozenset[str]] = {
     "agent:documents": frozenset({"verify_documents", "draft_affidavit"}),
     "agent:eligibility": frozenset({"explain_decision"}),  # the rule engine decides; this agent only explains
     "agent:tracking": frozenset({"track_status", "track_due_cases", "send_whatsapp", "draft_grievance"}),
-    "agent:portal": frozenset({"submit_application", "portal_heal"}),
+    "agent:portal": frozenset({"submit_application", "portal_heal", "save_portal_draft"}),
     "agent:concierge": frozenset({"record_consent", "extract_case_entities", "update_case_facts",
                                   "check_eligibility", "verify_documents", "read_back", "confirm_read_back",
                                   "get_case_status"}),
@@ -37,8 +37,18 @@ AUTHORITY: dict[str, frozenset[str]] = {
     "vakriti_case_supervisor": frozenset({"query_cases", "case_timeline", "eligibility_agent", "grievance_agent"}),
     "eligibility_agent": frozenset({"check_rules", "list_schemes"}),
     "grievance_agent": frozenset({"case_timeline"}),
+    # Vakriti 2.0 assistant (app/assistant/tools.py): the tools each signed-in role's assistant may call.
+    # Writes still go through the Guardian (propose -> confirm -> undo window -> commit).
+    "role:citizen": frozenset({"list_schemes", "scheme_info", "start_application", "set_facts", "check_eligibility",
+                               "documents_needed", "propose_draft", "confirm_proposal", "get_case_status",
+                               "flag_fraud_intent"}),
+    "role:csc_operator": frozenset({"list_schemes", "scheme_info", "start_application", "set_facts",
+                                    "check_eligibility", "documents_needed", "propose_draft", "confirm_proposal",
+                                    "get_case_status", "flag_fraud_intent"}),
+    "role:district_officer": frozenset({"list_schemes", "scheme_info", "get_case_status", "flag_fraud_intent"}),
+    "role:platform_admin": frozenset({"list_schemes", "scheme_info", "get_case_status", "flag_fraud_intent"}),
 }
-WRITE_ACTIONS = frozenset({"submit_application"})
+WRITE_ACTIONS = frozenset({"submit_application", "save_portal_draft"})
 
 
 class AuthorityDenied(PermissionError):

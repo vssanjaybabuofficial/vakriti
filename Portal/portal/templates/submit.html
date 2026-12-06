@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, csrf, error_box with context %}
+{% block title %}Submit application{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol><li><a href="/my">My applications</a></li><li><a href="/my/applications/{{ app.draft_ref }}">{{ app.draft_ref }}</a></li><li aria-current="page">Submit</li></ol>
+</nav>
+<h1 id="page-title">Submit application</h1>
+<p class="service-line">{{ service.name }} · <span class="mono">{{ app.draft_ref }}</span></p>
+
+{% if paid %}<div class="notice notice--success" role="status" id="payment-done">{{ icon("check") }}<p>Payment received ({{ app.payment_ref }}).</p></div>{% endif %}
+{% if error %}{{ error_box(error) }}{% endif %}
+
+{% if stage == "declare" %}
+<form method="post" action="/submit/{{ app.draft_ref }}" class="form" novalidate>
+  {{ csrf() }}
+  <div class="declaration">
+    <h2>Declaration</h2>
+    <div class="choice choice--box">
+      <input type="checkbox" id="f-declaration" name="declaration" value="yes">
+      <label for="f-declaration">I declare that the details and documents in this application are true. I understand that false information can lead to rejection.</label>
+    </div>
+  </div>
+  <div class="form__actions">
+    <button type="submit" id="btn-send-otp" class="btn btn--primary">Send OTP{{ icon("arrow") }}</button>
+    <a class="btn btn--quiet" href="/services/{{ app.service_code }}/apply?draft={{ app.draft_ref }}&amp;step=4">{{ icon("back") }}Back to review</a>
+  </div>
+</form>
+{% else %}
+<p class="lede" id="otp-sent">We sent a 6-digit OTP to {{ masked }}. Enter it to submit.</p>
+{% if dev_code %}
+<div class="dev-otp" role="note">
+  <span class="dev-otp__label">Demo mode, no SMS is sent. Your OTP is</span>
+  <strong id="dev-otp">{{ dev_code }}</strong>
+</div>
+{% endif %}
+<form method="post" action="/submit/{{ app.draft_ref }}/verify" class="form" novalidate>
+  {{ csrf() }}
+  <div class="field" data-field="otp">
+    <label for="f-otp">OTP</label>
+    <input type="text" id="f-otp" name="otp" class="input--otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" aria-required="true">
+  </div>
+  <div class="form__actions">
+    <button type="submit" id="btn-verify-otp" class="btn btn--primary">{{ icon("lock") }}Verify and submit</button>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

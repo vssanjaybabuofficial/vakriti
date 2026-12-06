@@ -1,0 +1,29 @@
+# Golden cases for DHAS (Demo Health Assurance Scheme, fictional). Every proposed scheme version must keep these
+# outcomes before it can be published (POST /api/officer/policies/{id}/publish). Keep them far from the limits so
+# an ordinary policy change (a new package, a small income change) does not flip them; a change that does flip
+# one needs the golden set updated on purpose, in review.
+scheme: DHAS
+cases:
+  - name: eligible cardiac claim
+    facts: {beneficiary_name: Golden Patient, state: DS, ration_card_number: GOLD123456, annual_family_income: 60000,
+            hospital: Lakeside Heart Centre, package: Cardiac CABG, claim_amount: 100000}
+    expect: eligible
+  - name: income far above the limit
+    facts: {beneficiary_name: Golden Patient, state: DS, ration_card_number: GOLD123456, annual_family_income: 900000,
+            hospital: Lakeside Heart Centre, package: Cardiac CABG, claim_amount: 100000}
+    expect: ineligible
+    failed: [R-303]
+  - name: hospital not empanelled
+    facts: {beneficiary_name: Golden Patient, state: DS, ration_card_number: GOLD123456, annual_family_income: 60000,
+            hospital: Unknown Private Clinic, package: Cardiac CABG, claim_amount: 100000}
+    expect: ineligible
+    failed: [R-304]
+  - name: claim above the package rate
+    facts: {beneficiary_name: Golden Patient, state: DS, ration_card_number: GOLD123456, annual_family_income: 60000,
+            hospital: Riverside General Hospital, package: Cataract Surgery, claim_amount: 90000}
+    expect: ineligible
+    failed: [R-306]
+  - name: ration card not stated yet
+    facts: {beneficiary_name: Golden Patient, state: DS, annual_family_income: 60000,
+            hospital: Riverside General Hospital, package: Cataract Surgery, claim_amount: 10000}
+    expect: needs_info

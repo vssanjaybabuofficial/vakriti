@@ -49,10 +49,13 @@ def _fmt(field: str, value: Any) -> str:
     return str(value)
 
 
-def build_readback(changes: dict[str, Any], language: str = "ta") -> str:
+def build_readback(changes: dict[str, Any], language: str = "ta",
+                   labels: dict[str, dict[str, str]] | None = None) -> str:
+    """`labels` (field -> {lang: label}) comes from the scheme YAML; FIELD_LABELS is the prototype default."""
     lang = language if language in CONFIRM_PROMPT else "en"
     parts = []
     for field, value in changes.items():
-        label = FIELD_LABELS.get(field, {}).get(lang, field.replace("_", " "))
+        label = ((labels or {}).get(field, {}).get(lang) or FIELD_LABELS.get(field, {}).get(lang)
+                 or field.replace("_", " "))
         parts.append(f"{label}: {_fmt(field, value)}")
     return f"{INTRO[lang]} " + "; ".join(parts) + f". {CONFIRM_PROMPT[lang]}"

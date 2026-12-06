@@ -36,20 +36,28 @@ def live_client() -> genai.Client:
     return genai.Client(api_key=secrets().require("gemini_api_key"))  # Secret Manager: gemini-api-key
 
 
+def structured_config(schema: type[T], system: str | None, temperature: float) -> types.GenerateContentConfig:
+    """Vertex AI accepts the pydantic schema directly. The Gemini Developer API (API-key route) rejects schemas
+    with additionalProperties (e.g. dict[str, str] fields), so it gets the plain JSON Schema instead."""
+    if get_settings().use_vertex:
+        return types.GenerateContentConfig(system_instruction=system, temperature=temperature,
+                                           response_mime_type="application/json", response_schema=schema)
+    return types.GenerateContentConfig(system_instruction=system, temperature=temperature,
+                                       response_mime_type="application/json",
+                                       response_json_schema=schema.model_json_schema())
+
+
 async def structured(model: str, contents: list[types.Part | str] | str, schema: type[T],
                      system: str | None = None, temperature: float = 0.1) -> T:
     resp = await client().aio.models.generate_content(
         model=model,
         contents=contents,
-        config=types.GenerateContentConfig(
-            system_instruction=system,
-            temperature=temperature,
-            response_mime_type="application/json",
-            response_schema=schema,
-        ),
+        config=structured_config(schema, system, temperature),
     )
-    if resp.parsed is not None:
-        return resp.parsed  # type: ignore[return-value]
+    if isinstance(resp.parsed, schema):
+        return resp.parsed
+    if isinstance(resp.parsed, dict):  # response_json_schema (API-key route) parses to a plain dict
+        return schema.model_validate(resp.parsed)
     return schema.model_validate_json(resp.text or "{}")
 
 

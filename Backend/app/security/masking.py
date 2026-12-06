@@ -63,3 +63,24 @@ def mask_value(key: str, value: Any) -> Any:
 
 def mask_payload(payload: dict[str, Any]) -> dict[str, Any]:
     return {k: mask_value(k, v) for k, v in payload.items()}
+
+
+def mask_aadhaar_text(text: str) -> str:
+    """Only Verhoeff-valid Aadhaar numbers -> XXXX-XXXX-last4 (phone numbers and other ids stay readable)."""
+    def _aadhaar(m: re.Match[str]) -> str:
+        digits = "".join(m.groups())
+        return f"XXXX-XXXX-{digits[-4:]}" if verhoeff_valid(digits) else m.group(0)
+
+    return _AADHAAR_RE.sub(_aadhaar, text)
+
+
+def mask_aadhaar_deep(value: Any) -> Any:
+    """mask_aadhaar_text over every string in a JSON-like value; `aadhaar*` keys are always masked."""
+    if isinstance(value, str):
+        return mask_aadhaar_text(value)
+    if isinstance(value, dict):
+        return {k: (mask_aadhaar(str(v)) if "aadhaar" in str(k).lower() and v not in (None, "")
+                    and not isinstance(v, dict | list) else mask_aadhaar_deep(v)) for k, v in value.items()}
+    if isinstance(value, list):
+        return [mask_aadhaar_deep(v) for v in value]
+    return value

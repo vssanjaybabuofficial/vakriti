@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, status_pill, error_box with context %}
+{% block title %}Track status{% endblock %}
+{% block content %}
+<h1 id="page-title">Track status</h1>
+<p class="lede">Enter the Application Reference Number (ARN) you got after submitting.</p>
+
+{% if error %}{{ error_box(error) }}{% endif %}
+
+<form action="/track" method="get" class="form form--inline" novalidate>
+  <div class="field">
+    <label for="f-arn">ARN</label>
+    <p class="field__hint" id="f-arn-hint">For example DS-DIC-2026-01234</p>
+    <div class="track-quick__row">
+      <input type="text" id="f-arn" name="arn" value="{{ arn }}" aria-describedby="f-arn-hint" autocomplete="off" spellcheck="false" autocapitalize="characters">
+      <button type="submit" id="btn-track" class="btn btn--primary">{{ icon("search") }}Track</button>
+    </div>
+  </div>
+</form>
+
+{% if app %}
+<section class="status-card" aria-labelledby="status-title">
+  <h2 id="status-title">{{ service.name }}</h2>
+  <dl class="facts">
+    <div><dt>ARN</dt><dd><strong id="arn">{{ app.arn }}</strong></dd></div>
+    <div><dt>Status</dt><dd><span id="status" data-status="{{ app.status }}">{{ status_pill(app.status) }}</span></dd></div>
+    <div><dt>Submitted</dt><dd>{{ app.submitted_at.strftime('%d %b %Y') }}</dd></div>
+  </dl>
+  {% include "timeline.html" %}
+  {% if app.status == "query_raised" %}
+  <div class="notice notice--warning">{{ icon("alert") }}
+    <p>The office has asked a question.{% if is_owner %} <a href="/my/applications/{{ app.draft_ref }}#query">Reply to the query</a>.{% else %} Log in to reply.{% endif %}</p>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

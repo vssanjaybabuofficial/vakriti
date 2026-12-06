@@ -27,7 +27,7 @@ FUNCTIONS = [
     types.FunctionDeclaration(
         name="check_eligibility",
         description="Run the deterministic scheme rule engine. Returns the decision, cited rule IDs, missing documents.",
-        parameters=S(type=T.OBJECT, properties={"scheme": S(type=T.STRING, description="CMCHIS | PMJAY; omit to auto-select")}),
+        parameters=S(type=T.OBJECT, properties={"scheme": S(type=T.STRING, description="scheme code; omit to auto-select")}),
     ),
     types.FunctionDeclaration(
         name="verify_documents",

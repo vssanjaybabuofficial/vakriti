@@ -1,0 +1,479 @@
+{
+  "common": {
+    "continue": "Continue",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "close": "Close",
+    "done": "Done",
+    "dismiss": "Dismiss",
+    "undo": "Undo",
+    "loading": "Loading",
+    "empty": "empty",
+    "optional": "optional",
+    "openPortal": "Open portal to finish",
+    "openPortalHint": "Opens the e-services portal so you can check, pay and submit yourself"
+  },
+  "tabs": {
+    "home": "Home",
+    "assistant": "Assistant",
+    "applications": "Applications",
+    "profile": "Profile"
+  },
+  "language": {
+    "title": "Choose your language",
+    "subtitle": "You can read and speak in this language.",
+    "changeLater": "You can change this later in Profile.",
+    "switcherLabel": "Language"
+  },
+  "login": {
+    "title": "Sign in",
+    "subtitle": "Use your mobile number. We will never ask for your bank PIN or OTP on a call.",
+    "phoneLabel": "Mobile number",
+    "phoneHint": "We will send a 6-digit code by SMS.",
+    "phoneHintDemo": "Demo account: 9000000001",
+    "phoneInvalid": "Enter a 10-digit mobile number.",
+    "nameLabel": "Your name",
+    "nameHint": "As it should appear on your applications.",
+    "defaultName": "Citizen",
+    "sendCode": "Send code",
+    "verify": "Verify and sign in",
+    "codeSent": "We sent a code to {{phone}}.",
+    "codeHint": "Enter the 6-digit code from the SMS.",
+    "changeNumber": "Change number",
+    "demoTitle": "Demo login",
+    "demoBody": "This test build signs you in without an SMS. Use it only with demo data.",
+    "demoContinue": "Sign in (demo)",
+    "failed": "Could not sign you in. Please try again.",
+    "blocked": "This account is paused. Please visit your nearest e-Sevai centre for help."
+  },
+  "consent": {
+    "title": "Your permission",
+    "heading": "Before we start",
+    "intro": "Vakriti needs your permission for each thing it does. You can change this any time in Profile.",
+    "purposes": {
+      "assist": {
+        "title": "Help me with applications",
+        "body": "Vakriti reads what you type or say and the documents you share, to check which help you can get and fill the form."
+      },
+      "portal_draft": {
+        "title": "Save drafts on the portal",
+        "body": "Vakriti can save a draft application on the e-services portal for you. It never submits or pays. You do that yourself."
+      },
+      "notify": {
+        "title": "Send me updates",
+        "body": "We tell you when your application status changes or when something is needed from you."
+      }
+    },
+    "required": "Needed to use the assistant.",
+    "optional": "Optional.",
+    "yes": "Allowed",
+    "no": "Not allowed",
+    "save": "Save and continue",
+    "assistRequired": "Please allow \"Help me with applications\" to use the assistant.",
+    "saveFailed": "Could not save your choice. Please try again.",
+    "withdraw": "You can withdraw permission later. Data already used for an application stays in its record."
+  },
+  "home": {
+    "greeting": "Welcome",
+    "greetingName": "Welcome, {{name}}",
+    "askAnything": "Ask anything",
+    "askBody": "Tell us what you need. We will check what you can get and prepare the form.",
+    "askHint": "Opens the assistant",
+    "voiceTip": "You can also hold the mic and speak",
+    "myApplications": "My applications"
+  },
+  "applications": {
+    "emptyTitle": "No applications yet",
+    "emptyBody": "Ask the assistant to start one. It will appear here.",
+    "seeAll": "See all {{count}}"
+  },
+  "application": {
+    "title": "Application",
+    "untitled": "New application",
+    "updated": "Updated {{date}}",
+    "started": "Started {{date}}",
+    "openHint": "Opens the application details",
+    "arn": "Application number (ARN)",
+    "ask": "Ask about this application",
+    "documents": "Documents",
+    "timeline": "What happened so far",
+    "timelineEmpty": "Nothing yet.",
+    "nextTitle": "What happens next",
+    "next": {
+      "intake": "Answer a few questions in the assistant.",
+      "eligibility": "We are checking if you can get this help.",
+      "ineligible": "The rules say you cannot get this help now. The assistant shows why. You can ask about other help.",
+      "documents": "Share the documents asked for in the assistant.",
+      "readback": "Check the details in the assistant and approve them.",
+      "on_hold_review": "A person will check your application. You may be asked to show original documents at an e-Sevai centre.",
+      "draft_saving": "We are saving your draft on the portal.",
+      "draft_saved": "Your draft is ready. Open the portal, check it, pay the fee if any, and submit.",
+      "draft": "Your draft is ready. Open the portal, check it, pay the fee if any, and submit.",
+      "submitted": "You submitted it. The office will review it.",
+      "under_review": "The office is reviewing your application.",
+      "query_raised": "The office has a question. Open the portal to answer it.",
+      "approved": "Approved. You will get the final result soon.",
+      "completed": "Completed.",
+      "rejected": "The office did not approve this. The portal shows the reason.",
+      "failed": "Something went wrong while saving. Ask the assistant to try again.",
+      "default": "We will tell you when something changes."
+    }
+  },
+  "status": {
+    "intake": "Getting started",
+    "eligibility": "Checking rules",
+    "ineligible": "Not eligible",
+    "documents": "Documents needed",
+    "readback": "Check details",
+    "on_hold_review": "Needs a manual check",
+    "draft_saving": "Saving draft",
+    "draft_saved": "Draft saved",
+    "draft": "Draft",
+    "submitted": "Submitted",
+    "under_review": "Under review",
+    "query_raised": "Question from office",
+    "approved": "Approved",
+    "completed": "Completed",
+    "rejected": "Not approved",
+    "failed": "Could not save"
+  },
+  "chat": {
+    "title": "Assistant",
+    "you": "You",
+    "vakriti": "Vakriti",
+    "thinking": "Thinking…",
+    "voiceNote": "Voice note",
+    "queued": "Will send when online",
+    "transcribing": "Listening to your voice note…",
+    "placeholder": "Type your question",
+    "inputLabel": "Message",
+    "send": "Send",
+    "sendFailed": "Your message did not go through.",
+    "offlineHint": "You are offline. Messages will be sent when you are back online.",
+    "emptyTitle": "How can we help?",
+    "emptyBody": "For example: \"My mother needs a pension\" or \"I need a hospital claim\".",
+    "consentRequired": "Before the assistant can help, please allow it to use your details.",
+    "openConsent": "Review permissions",
+    "busy": "Your earlier message is still being answered. Please wait a moment.",
+    "voiceFailed": "We could not understand the voice note. Please type your message instead."
+  },
+  "tools": {
+    "check_eligibility": "Checking rules",
+    "eligibility": "Checking rules",
+    "request_documents": "Listing documents",
+    "verify_document": "Checking document",
+    "check_document": "Checking document",
+    "propose_draft": "Preparing the form",
+    "save_portal_draft": "Saving draft",
+    "track_status": "Checking status",
+    "lookup_scheme": "Looking up the scheme",
+    "risk_check": "Safety check",
+    "list_schemes": "Looking at services",
+    "scheme_info": "Looking up the service",
+    "start_application": "Starting the application",
+    "set_facts": "Noting your details",
+    "documents_needed": "Listing documents",
+    "confirm_proposal": "Saving your approval",
+    "get_case_status": "Checking status",
+    "flag_fraud_intent": "Safety check"
+  },
+  "toolStatus": {
+    "running": "working",
+    "done": "done",
+    "human": "needs a person",
+    "failed": "did not work"
+  },
+  "cards": {
+    "leftForYou": "Left for you to do",
+    "eligibility": {
+      "title": "Can you get {{scheme}}?",
+      "eligible": "Yes, you can apply",
+      "ineligible": "Not eligible now",
+      "needsInfo": "We need a little more information",
+      "why": "Why",
+      "rulesChecked": "Rules checked",
+      "rulesA11y": "Rules checked: {{rules}}",
+      "noRules": "No rule details were shared.",
+      "missingDocs": "Documents still needed"
+    },
+    "documents": {
+      "title": "Documents needed",
+      "body": "Take a clear photo in good light, or upload a PDF.",
+      "none": "No documents are needed right now."
+    },
+    "approval": {
+      "title": "Check before we fill {{scheme}}",
+      "body": "We will fill exactly these details in a draft. Nothing is submitted.",
+      "approve": "Approve",
+      "approveCorrected": "Approve with my changes",
+      "approveHint": "Saves these details as a draft on the portal",
+      "correct": "Correct",
+      "doneCorrecting": "Done correcting",
+      "approved": "Approved",
+      "approvedBody": "We are saving your draft. You can undo for a short time.",
+      "blocked": "This cannot be saved yet. The assistant will tell you what is needed.",
+      "failed": "Could not approve. Please try again.",
+      "corrected": "We changed the details as you asked. Please check them once more and approve."
+    },
+    "draftSaved": {
+      "title": "Draft saved",
+      "body": "Your draft is on the portal. Open it, check the details, and submit it yourself.",
+      "ref": "Draft number",
+      "neverSubmits": "Vakriti never submits or pays for you."
+    },
+    "hold": {
+      "title": "Needs a manual check",
+      "body": "Your application needs a quick check by a person before the draft is saved. This is routine and is not a complaint against you.",
+      "reasonLabel": "Reason:",
+      "next1": "An e-Sevai operator or officer will look at it.",
+      "next2": "You may be asked to show original documents. We will notify you."
+    },
+    "linkPortal": {
+      "title": "Link your portal account",
+      "body": "To save drafts for you, Vakriti needs your permission on the e-services portal.",
+      "action": "Link portal account"
+    },
+    "info": {
+      "title": "Good to know"
+    }
+  },
+  "docTypes": {
+    "doc_ration_card": "Ration card",
+    "doc_aadhaar": "Aadhaar",
+    "doc_hospital_estimate": "Hospital estimate",
+    "doc_income_certificate": "Income certificate",
+    "doc_affidavit": "Self-declaration affidavit",
+    "doc_age_proof": "Age proof",
+    "doc_bank_passbook": "Bank passbook",
+    "doc_address_proof": "Address proof",
+    "doc_income_proof": "Income proof",
+    "ration_card": "Ration card",
+    "aadhaar": "Aadhaar",
+    "hospital_estimate": "Hospital estimate",
+    "income_certificate": "Income certificate",
+    "affidavit": "Self-declaration affidavit",
+    "age_proof": "Age proof",
+    "bank_passbook": "Bank passbook",
+    "address_proof": "Address proof",
+    "income_proof": "Income proof"
+  },
+  "documents": {
+    "takePhoto": "Take photo",
+    "retake": "Take again",
+    "uploadPdf": "Upload PDF",
+    "takePhotoHint": "Opens the camera to photograph your {{doc}}",
+    "uploadPdfHint": "Choose a PDF or photo of your {{doc}} from your phone",
+    "status": {
+      "verified": "Checked",
+      "needs_retake": "Please take again",
+      "unreadable": "Could not read",
+      "queued": "Waiting to upload"
+    },
+    "queuedBody": "You are offline. It will upload when you are back online.",
+    "uploadFailed": "Upload did not work. Please try again.",
+    "tooLarge": "This file is too large. Try a photo instead.",
+    "cameraPermission": "Please allow the camera in your phone settings.",
+    "noCase": "Start an application with the assistant first."
+  },
+  "voice": {
+    "hold": "Hold to talk",
+    "listening": "Listening {{secs}}s",
+    "holdLabel": "Hold to talk",
+    "stopLabel": "Stop and send",
+    "holdHint": "Press and hold, speak, then let go to send",
+    "tapHint": "Tap to start recording, tap again to send",
+    "tooShort": "Hold a little longer while you speak.",
+    "permission": "Please allow the microphone in your phone settings.",
+    "failed": "Recording did not work. Please try again."
+  },
+  "undo": {
+    "secondsLeft_one": "Saving draft. You can undo for {{count}} more second.",
+    "secondsLeft_other": "Saving draft. You can undo for {{count}} more seconds.",
+    "hint": "Cancels the draft that is being saved",
+    "failed": "Could not undo. The draft may already be saved."
+  },
+  "stepUp": {
+    "title": "Confirm it is you",
+    "body": "For your safety, enter a new code before this step.",
+    "codeLabel": "6-digit code",
+    "devHint": "Demo: enter 123456.",
+    "sendingSms": "Sending a code by SMS…",
+    "smsSent": "We sent a code by SMS.",
+    "smsFailed": "Could not send the SMS. Try again.",
+    "noPhone": "We could not find your phone number. Please sign in again.",
+    "verify": "Confirm",
+    "resend": "Send a new code",
+    "enterCode": "Enter the 6-digit code.",
+    "wrongCode": "That code did not work. Please check and try again."
+  },
+  "linkPortal": {
+    "title": "Link portal",
+    "heading": "Link your e-services portal account",
+    "intro": "You will sign in on the portal and give permission there. Vakriti never sees your portal password.",
+    "canTitle": "Vakriti can",
+    "can1": "Save draft applications for you",
+    "can2": "Read the status of your applications",
+    "cannotTitle": "Vakriti can never",
+    "cannot1": "Submit or pay for you",
+    "cannot2": "Change your portal profile",
+    "otpNote": "We will ask for a new code first to keep your account safe.",
+    "revokeNote": "You can remove this link any time from Profile or from the portal.",
+    "success": "Your portal account is linked.",
+    "cancelled": "Linking was cancelled. Nothing changed.",
+    "denied": "Permission was not given on the portal. Nothing changed.",
+    "failed": "Could not link the portal. Please try again.",
+    "needsOtp": "We need a new code to continue.",
+    "paused": "Linking is paused for 24 hours after a new login on this account.",
+    "finishing": "Finishing the link…"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "short": "Alerts",
+    "unread": "New",
+    "unreadLabel_one": "Notifications, {{count}} new",
+    "unreadLabel_other": "Notifications, {{count}} new",
+    "emptyTitle": "No notifications",
+    "emptyBody": "Status updates about your applications will appear here.",
+    "fallback": "Update about your application"
+  },
+  "security": {
+    "newLoginTitle": "New login on this account",
+    "newLoginBody": "Someone signed in to your account on a new phone.",
+    "newLoginPaused": "For safety, portal links are paused for 24 hours.",
+    "itWasMe": "This was me",
+    "notMe": "This was not me"
+  },
+  "profile": {
+    "noName": "Your profile",
+    "language": "Language",
+    "consents": "Permissions",
+    "portal": "Portal account",
+    "portalNone": "Your portal account is not linked.",
+    "portalConnected": "Portal account linked",
+    "linkedOn": "Linked on {{date}}",
+    "revoke": "Remove link",
+    "revokeTitle": "Remove portal link?",
+    "revokeBody": "Vakriti will no longer save drafts or read status on the portal. Your existing drafts stay on the portal.",
+    "withdraw": "Withdraw",
+    "withdrawAssistTitle": "Stop using the assistant?",
+    "withdrawAssistBody": "Without this permission the assistant cannot help you. Your saved applications are not deleted.",
+    "more": "More",
+    "logout": "Sign out",
+    "logoutTitle": "Sign out?",
+    "logoutBody": "Messages waiting to be sent on this phone will be removed.",
+    "deleteSection": "Delete my data",
+    "deleteExplain": "This deletes your conversations, documents and profile from Vakriti. Applications already submitted on the portal are not affected.",
+    "deleteButton": "Delete my data",
+    "deleteTitle": "Delete all your data?",
+    "deleteBody": "This cannot be undone. We will ask for a new code first.",
+    "deleteConfirm": "Delete",
+    "deleteFailed": "Could not delete your data. Please try again."
+  },
+  "help": {
+    "title": "Help",
+    "disclaimerTitle": "Not affiliated with any government",
+    "disclaimer": "Vakriti is an independent assistant. It is not affiliated with any government. The schemes shown are demo schemes for testing.",
+    "faqTitle": "Common questions",
+    "faq": {
+      "what": {
+        "q": "What does Vakriti do?",
+        "a": "It checks which help you can get, lists the documents needed, and saves a draft application on the portal for you."
+      },
+      "submit": {
+        "q": "Does Vakriti submit my application?",
+        "a": "No. Vakriti only saves a draft. You open the portal, check it, pay any fee, and submit it yourself."
+      },
+      "documents": {
+        "q": "How do I share documents?",
+        "a": "Tap Take photo or Upload PDF in the assistant. Keep the document flat, in good light, with all corners visible."
+      },
+      "voice": {
+        "q": "Can I speak instead of typing?",
+        "a": "Yes. Press and hold Hold to talk, speak, then let go."
+      },
+      "offline": {
+        "q": "What if I lose network?",
+        "a": "Your messages and documents wait on your phone and are sent when you are back online."
+      },
+      "hold": {
+        "q": "Why does my application need a manual check?",
+        "a": "Sometimes a person must look at the documents before the draft is saved. It is routine and not a complaint against you."
+      },
+      "privacy": {
+        "q": "Who can see my data?",
+        "a": "Only you, and the e-Sevai staff or officers who handle your application. You can delete your data from Profile."
+      }
+    },
+    "securityTitle": "Keep your account safe",
+    "securityBody": "Never share your OTP with anyone, even if they say they are from an office. If you see a login you do not recognise, tap \"This was not me\" and visit an e-Sevai centre.",
+    "contactTitle": "Need more help?",
+    "contactBody": "Visit your nearest e-Sevai centre. Staff there can help you with the same application."
+  },
+  "liveVoice": {
+    "title": "Voice call",
+    "start": "Start voice call",
+    "end": "End call",
+    "experimental": "Experimental",
+    "connecting": "Connecting…",
+    "listening": "Listening",
+    "off": "Off",
+    "note": "Speak naturally. You can interrupt at any time. Use earphones for the best sound.",
+    "emptyTranscript": "What you and Vakriti say will appear here.",
+    "failed": "The call did not work. Please try again.",
+    "authFailed": "Please sign in again to start a call.",
+    "paused": "Voice calls are paused for now. You can still type or send a voice note in chat."
+  },
+  "offline": {
+    "title": "You are offline",
+    "banner": "You are offline. We will retry when you are back online."
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "generic": "Please try again in a moment.",
+    "network": "Check your internet connection and try again.",
+    "forbidden": "You do not have access to this.",
+    "notFound": "We could not find this page.",
+    "tooMany": "Too many tries. Please wait a minute and try again."
+  },
+  "timeline": {
+    "case_created": "Application started",
+    "eligibility_checked": "Rules checked",
+    "document_uploaded": "Document shared",
+    "document_verified": "Document checked",
+    "proposal_confirmed": "You approved the details",
+    "proposal_undone": "You undid the approval",
+    "draft_saved": "Draft saved on the portal",
+    "submitted": "Submitted on the portal",
+    "status_changed": "Status changed",
+    "hold": "Sent for a manual check",
+    "hold_cleared": "Manual check done",
+    "scheme_selected": "Service chosen",
+    "facts_updated": "Details noted",
+    "facts_extracted": "Details noted",
+    "eligibility_decided": "Rules checked",
+    "document_checked": "Document checked",
+    "document_deleted": "Document removed",
+    "readback_proposed": "Details ready for your approval",
+    "readback_corrected": "You corrected the details",
+    "readback_confirmed": "You approved the details",
+    "readback_rejected": "You did not approve the details",
+    "write_undone": "You undid the approval",
+    "write_committed": "Approval saved",
+    "draft_failed": "The draft could not be saved yet",
+    "application_submitted": "Submitted on the portal",
+    "portal_status": "Status updated",
+    "status_checked": "Status checked",
+    "case_held": "Sent for a manual check"
+  },
+  "blocked": {
+    "title": "Your account is paused",
+    "body": "A district officer has paused this account, so the assistant cannot be used right now. Your applications and documents are safe.",
+    "appealTitle": "How to ask for a review",
+    "appeal1": "Visit your nearest e-Sevai centre with your ID card and this phone.",
+    "appeal2": "Ask them to send a review request to the district office.",
+    "appeal3": "The district office checks it and can lift the pause. You will get a message when it is done.",
+    "reasonLabel": "Message from the office:",
+    "help": "Help and contacts",
+    "otherNumber": "Use another number"
+  }
+}

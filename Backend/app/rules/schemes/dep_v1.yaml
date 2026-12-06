@@ -1,0 +1,169 @@
+# Demo Elderly Pension. FICTIONAL scheme of the fictional "Demo State" (DS), for testing only.
+scheme: DEP
+version: "dep_v1"
+kind: pension
+state: DS
+effective_from: "2026-01-01"
+display_name:
+  en: "Demo Elderly Pension"
+  ta: "டெமோ முதியோர் ஓய்வூதியம்"
+  hi: "डेमो वृद्धावस्था पेंशन"
+fee: 0
+final_status: completed
+
+fields:
+  - key: applicant_name
+    type: string
+    required: true
+    pii: true
+    label: {en: "Applicant name", ta: "விண்ணப்பதாரர் பெயர்", hi: "आवेदक का नाम"}
+    ask: {en: "What is the applicant's full name?", ta: "விண்ணப்பதாரரின் முழுப் பெயர் என்ன?", hi: "आवेदक का पूरा नाम क्या है?"}
+  - key: date_of_birth
+    type: date
+    required: true
+    pii: true
+    label: {en: "Date of birth", ta: "பிறந்த தேதி", hi: "जन्म तिथि"}
+    ask: {en: "What is the date of birth? (for example 1958-04-12)", ta: "பிறந்த தேதி என்ன? (உதாரணம் 1958-04-12)", hi: "जन्म तिथि क्या है? (जैसे 1958-04-12)"}
+  - key: annual_family_income
+    type: number
+    required: true
+    label: {en: "Annual family income (Rs)", ta: "ஆண்டு குடும்ப வருமானம் (ரூ)", hi: "सालाना पारिवारिक आय (रु)"}
+    ask: {en: "What is the family's yearly income in rupees?", ta: "குடும்பத்தின் ஆண்டு வருமானம் எவ்வளவு ரூபாய்?", hi: "परिवार की सालाना आय कितने रुपये है?"}
+  - key: other_pension
+    type: enum
+    options: ["yes", "no"]
+    required: true
+    label: {en: "Receiving any other pension", ta: "வேறு ஓய்வூதியம் பெறுகிறீர்களா", hi: "कोई और पेंशन मिल रही है"}
+    ask: {en: "Do you already receive any other pension? (yes or no)", ta: "நீங்கள் ஏற்கனவே வேறு ஓய்வூதியம் பெறுகிறீர்களா? (ஆம் / இல்லை)", hi: "क्या आपको पहले से कोई और पेंशन मिलती है? (हाँ / नहीं)"}
+  - key: bank_account_number
+    type: string
+    required: true
+    pii: true
+    pattern: "^[0-9]{9,18}$"
+    label: {en: "Bank account number", ta: "வங்கி கணக்கு எண்", hi: "बैंक खाता नंबर"}
+    ask: {en: "What is the bank account number for the pension?", ta: "ஓய்வூதியத்திற்கான வங்கி கணக்கு எண் என்ன?", hi: "पेंशन के लिए बैंक खाता नंबर क्या है?"}
+  - key: ifsc
+    type: string
+    required: true
+    pattern: "^[A-Z]{4}0[A-Z0-9]{6}$"
+    label: {en: "IFSC code", ta: "IFSC குறியீடு", hi: "IFSC कोड"}
+    ask: {en: "What is the bank's IFSC code?", ta: "வங்கியின் IFSC குறியீடு என்ன?", hi: "बैंक का IFSC कोड क्या है?"}
+  - key: gender
+    type: enum
+    options: [Male, Female, Other]
+    required: true
+    label: {en: "Gender", ta: "பாலினம்", hi: "लिंग"}
+    ask: {en: "What is the applicant's gender? (Male, Female or Other)", ta: "விண்ணப்பதாரரின் பாலினம்? (ஆண் / பெண் / மற்றவை)", hi: "आवेदक का लिंग? (पुरुष / महिला / अन्य)"}
+  - key: district
+    type: enum
+    list: districts
+    required: true
+    label: {en: "District", ta: "மாவட்டம்", hi: "ज़िला"}
+    ask: {en: "Which district do you live in: North District or South District?", ta: "நீங்கள் எந்த மாவட்டம்: வடக்கு மாவட்டம் அல்லது தெற்கு மாவட்டம்?", hi: "आप किस ज़िले में रहते हैं: उत्तर ज़िला या दक्षिण ज़िला?"}
+  - key: mobile
+    type: phone
+    required: true
+    pii: true
+    label: {en: "Mobile number", ta: "கைபேசி எண்", hi: "मोबाइल नंबर"}
+    ask: {en: "What mobile number should the portal use?", ta: "எந்த கைபேசி எண் பயன்படுத்த வேண்டும்?", hi: "पोर्टल के लिए कौन सा मोबाइल नंबर?"}
+
+readback: [applicant_name, date_of_birth, annual_family_income, bank_account_number, ifsc]
+
+documents:
+  - type: aadhaar
+    required: true
+    accept: [pdf, jpeg, png]
+    max_kb: 200
+    label: {en: "Aadhaar", ta: "ஆதார்", hi: "आधार"}
+  - type: age_proof
+    required: true
+    accept: [pdf, jpeg, png]
+    max_kb: 200
+    label: {en: "Age proof", ta: "வயதுச் சான்று", hi: "आयु प्रमाण"}
+  - type: income_certificate
+    required: true
+    accept: [pdf, jpeg, png]
+    max_kb: 200
+    label: {en: "Income certificate", ta: "வருமானச் சான்றிதழ்", hi: "आय प्रमाण पत्र"}
+  - type: bank_passbook
+    required: true
+    accept: [pdf, jpeg, png]
+    max_kb: 200
+    label: {en: "Bank passbook", ta: "வங்கி பாஸ்புக்", hi: "बैंक पासबुक"}
+
+rules:
+  - id: R-401
+    text: "Applicant must be 60 years or older."
+    field: date_of_birth
+    op: age_gte
+    value: 60
+  - id: R-402
+    text: "Annual family income must not exceed Rs 1,00,000."
+    field: annual_family_income
+    op: lte
+    value: 100000
+  - id: R-403
+    text: "Applicant must not already receive another pension."
+    field: other_pension
+    op: eq
+    value: "no"
+  - id: R-404
+    text: "A bank account number is needed for the pension payment."
+    field: bank_account_number
+    op: present
+  - id: R-405
+    text: "The bank's IFSC code is needed for the pension payment."
+    field: ifsc
+    op: present
+
+lists:
+  districts:
+    - North District
+    - South District
+
+maps: {}
+
+portal:
+  service_code: DEP
+  apply_path: /services/DEP/apply
+  steps:
+    - n: 1
+      title: "Applicant Details"
+      fields:
+        - {name: applicant_name, label: "Applicant Name", fact: applicant_name}
+        - {name: date_of_birth, label: "Date of Birth", fact: date_of_birth, format: date}
+        - {name: gender, label: "Gender", fact: gender}
+        - {name: district, label: "District", fact: district}
+        - {name: mobile, label: "Mobile Number", fact: mobile}
+    - n: 2
+      title: "Income and Bank Details"
+      fields:
+        - {name: annual_family_income, label: "Annual Family Income (Rs)", fact: annual_family_income}
+        - {name: bank_account_number, label: "Bank Account No", fact: bank_account_number}
+        - {name: ifsc, label: "IFSC Code", fact: ifsc}
+        - {name: other_pension, label: "Receiving Any Other Pension", fact: other_pension}
+    - n: 3
+      title: "Upload Documents"
+      uploads:
+        - {name: doc_aadhaar, label: "Aadhaar", doc_type: aadhaar}
+        - {name: doc_age_proof, label: "Age Proof", doc_type: age_proof}
+        - {name: doc_income_certificate, label: "Income Certificate", doc_type: income_certificate}
+        - {name: doc_bank_passbook, label: "Bank Passbook", doc_type: bank_passbook}
+    - n: 4
+      title: "Review"
+
+intake_hints:
+  keywords:
+    en: [pension, old age, elderly, senior citizen, retired, "60 years"]
+    ta: ["ஓய்வூதியம்", "முதியோர்", "பென்ஷன்", "pension"]
+    hi: ["पेंशन", "वृद्धावस्था", "बुज़ुर्ग", "बुजुर्ग"]
+  synonyms:
+    gender:
+      male: Male
+      man: Male
+      female: Female
+      woman: Female
+      "ஆண்": Male
+      "பெண்": Female
+      "पुरुष": Male
+      "महिला": Female

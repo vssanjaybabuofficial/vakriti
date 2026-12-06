@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1F3A5F">
+  <meta name="description" content="Demo State e-Services is a fictional services portal used for testing. It is not a government website.">
+  <title>{% block title %}Home{% endblock %} · Demo State e-Services (demo)</title>
+  <link rel="stylesheet" href="/static/portal.css">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% from "macros.html" import icon with context %}
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div id="demo-banner" role="note"><strong>DEMO</strong> — not a government website. For testing only.</div>
+  {% if is_delegate %}
+  <div class="assistant-strip">
+    <div class="wrap assistant-strip__inner">
+      {{ icon("assistant") }}
+      <p><span id="assistant-banner" role="status">Assistant session – draft only</span>
+        <span class="assistant-strip__note">The assistant can save drafts here. Only the account holder can pay or submit.</span></p>
+    </div>
+  </div>
+  {% endif %}
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="brand" href="/">
+        <span class="brand__name">Demo State e-Services</span>
+        <span class="brand__tag">Fictional services portal for testing</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/#services"{% if request.url.path.startswith('/services') %} aria-current="page"{% endif %}>Services</a></li>
+          <li><a href="/track"{% if request.url.path == '/track' %} aria-current="page"{% endif %}>Track status</a></li>
+          <li><a href="/help"{% if request.url.path == '/help' %} aria-current="page"{% endif %}>Help</a></li>
+          {% if viewer %}
+          <li><a href="/my"{% if request.url.path.startswith('/my') and request.url.path != '/my/connected-apps' %} aria-current="page"{% endif %}>My applications</a></li>
+          {% if not is_delegate %}
+          <li><a href="/profile"{% if request.url.path == '/profile' %} aria-current="page"{% endif %}>Profile</a></li>
+          {% endif %}
+          <li><a href="/logout">{{ "End session" if is_delegate else "Log out" }}</a></li>
+          {% else %}
+          <li><a href="{{ login_url if request.url.path not in ('/', '/login', '/register') else '/login' }}" class="site-nav__cta"{% if request.url.path == '/login' %} aria-current="page"{% endif %}>Log in</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    {% block main %}
+    <div class="wrap wrap--narrow page">
+      {% block content %}{% endblock %}
+    </div>
+    {% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <p class="site-footer__lead">Demo State e-Services is a fictional portal made for testing software. It is not run by, or linked to, any government. Do not enter real personal details.</p>
+      <ul class="site-footer__links">
+        <li><a href="/help">Help</a></li>
+        <li><a href="/track">Track status</a></li>
+        {% if viewer and not is_delegate %}<li><a href="/my/connected-apps">Connected apps</a></li>{% endif %}
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

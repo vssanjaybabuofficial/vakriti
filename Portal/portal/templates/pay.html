@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, csrf, error_box with context %}
+{% block title %}Pay fee{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol><li><a href="/my">My applications</a></li><li><a href="/my/applications/{{ app.draft_ref }}">{{ app.draft_ref }}</a></li><li aria-current="page">Pay</li></ol>
+</nav>
+<h1 id="page-title">Pay fee</h1>
+<p class="lede">This is a demo payment. No money moves.</p>
+{% if error %}{{ error_box(error) }}{% endif %}
+
+<dl class="facts facts--receipt">
+  <div><dt>Service</dt><dd>{{ service.name }}</dd></div>
+  <div><dt>Draft reference</dt><dd class="mono">{{ app.draft_ref }}</dd></div>
+  <div><dt>Amount</dt><dd class="amount" id="fee-amount">₹{{ app.fee_amount }}</dd></div>
+</dl>
+
+<form method="post" action="/pay/{{ app.draft_ref }}" class="form" novalidate>
+  {{ csrf() }}
+  <fieldset class="form__group choice-group">
+    <legend>Payment Method</legend>
+    <div class="choice"><input type="radio" id="f-method-upi" name="method" value="upi" checked><label for="f-method-upi">Demo UPI</label></div>
+    <div class="choice"><input type="radio" id="f-method-card" name="method" value="card"><label for="f-method-card">Demo card</label></div>
+    <div class="choice"><input type="radio" id="f-method-netbanking" name="method" value="netbanking"><label for="f-method-netbanking">Demo net banking</label></div>
+  </fieldset>
+  <div class="form__actions">
+    <button type="submit" id="btn-confirm-pay" class="btn btn--primary">{{ icon("pay") }}Pay ₹{{ app.fee_amount }} (demo)</button>
+    <a class="btn btn--quiet" href="/services/{{ app.service_code }}/apply?draft={{ app.draft_ref }}&amp;step=4">{{ icon("back") }}Back to review</a>
+  </div>
+</form>
+{% endblock %}
