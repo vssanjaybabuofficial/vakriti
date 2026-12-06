@@ -234,7 +234,8 @@
       "action": "Link portal account"
     },
     "info": {
-      "title": "Good to know"
+      "title": "Good to know",
+      "consentAction": "Give consent"
     }
   },
   "docTypes": {

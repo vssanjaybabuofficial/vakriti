@@ -72,10 +72,24 @@ T: dict[str, dict[str, str]] = {
         "ta": "முதலில் உங்கள் டெமோ இ-சேவைகள் கணக்கை இணைக்கவும் (வரைவு மட்டும்). \"Link portal\" அழுத்துங்கள்.",
         "hi": "पहले अपना डेमो ई-सेवा खाता जोड़ें (सिर्फ़ ड्राफ्ट की अनुमति)। \"Link portal\" दबाएँ।",
     },
+    # Name the real controls (labels from the web/mobile consent screens) so nobody hunts for a button that
+    # does not exist. The card under this message carries a button that opens the consent section.
     "need_consent": {
-        "en": "I need your permission to prepare portal drafts for you. Please allow it in the consent screen.",
-        "ta": "உங்களுக்காக போர்ட்டல் வரைவுகளைத் தயாரிக்க உங்கள் அனுமதி வேண்டும். ஒப்புதல் திரையில் அனுமதியுங்கள்.",
-        "hi": "आपके लिए पोर्टल ड्राफ्ट बनाने के लिए आपकी अनुमति चाहिए। कृपया सहमति स्क्रीन में अनुमति दें।",
+        "en": "I need your permission to save drafts in your portal account. Tap the button below, allow saving "
+              "drafts on the portal, and save. Then I can prepare the draft.",
+        "ta": "உங்கள் போர்ட்டல் கணக்கில் வரைவைச் சேமிக்க உங்கள் அனுமதி வேண்டும். கீழே உள்ள பொத்தானை அழுத்தி, "
+              "போர்ட்டலில் வரைவைச் சேமிக்க அனுமதித்து, சேமியுங்கள். அதன் பிறகு வரைவைத் தயார் செய்யலாம்.",
+        "hi": "आपके पोर्टल अकाउंट में ड्राफ्ट सेव करने के लिए आपकी अनुमति चाहिए। नीचे दिया बटन दबाएँ, पोर्टल पर "
+              "ड्राफ्ट सेव करने की अनुमति दें और सेव करें। फिर मैं ड्राफ्ट बना सकता हूँ।",
+    },
+    "need_consent_operator": {
+        "en": "The client has not allowed portal drafts yet. Open the client's Consent section (button below), read "
+              "\"Save drafts in the portal\" to them and, if they say yes, tap \"Record consent\". Then ask me again.",
+        "ta": "போர்ட்டல் வரைவுகளுக்கு வாடிக்கையாளர் இன்னும் அனுமதிக்கவில்லை. கீழே உள்ள பொத்தானில் \"சம்மதம்\" பகுதியைத் "
+              "திறந்து, \"போர்ட்டலில் வரைவுகளைச் சேமித்தல்\" என்பதைப் படித்துக் காட்டுங்கள்; அவர் சம்மதித்தால் "
+              "\"சம்மதத்தைப் பதிவு செய்\" அழுத்துங்கள். பிறகு மீண்டும் கேளுங்கள்.",
+        "hi": "क्लाइंट ने अभी पोर्टल ड्राफ्ट की अनुमति नहीं दी है। नीचे के बटन से \"सहमति\" भाग खोलें, उन्हें "
+              "\"पोर्टल में ड्राफ्ट सेव करना\" पढ़कर सुनाएँ और हाँ कहने पर \"सहमति दर्ज करें\" दबाएँ। फिर मुझसे दोबारा कहें।",
     },
     "hold": {
         "en": "Your application needs a manual check by the e-Sevai centre before the draft can be saved.",

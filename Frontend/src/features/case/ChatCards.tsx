@@ -3,12 +3,13 @@ import { useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
-  CheckCircle2, CircleAlert, ClipboardCheck, ExternalLink, FileUp, FileWarning, Info, Link2, ListChecks, PauseCircle, PencilLine, Scale, XCircle,
+  CheckCircle2, CircleAlert, ClipboardCheck, ExternalLink, FileUp, FileWarning, Info, Link2, ListChecks, PauseCircle, PencilLine, Scale, ShieldCheck, XCircle,
 } from "lucide-react";
 import { api } from "../../api/endpoints";
 import type { ApprovalCardData, ChatCard, DraftSavedCardData, EligibilityCardData, FailedRule } from "../../api/types";
 import { PORTAL_URL } from "../../config";
-import { Badge, Button, Mono, Notice } from "../../components/ui";
+import { useAuth } from "../../auth/AuthContext";
+import { Badge, Button, ButtonLink, Mono, Notice } from "../../components/ui";
 import { docRefType, errorMessage, formatValue, undoSecondsLeft } from "../../lib/format";
 import { useSchemeLabels } from "../../lib/schemes";
 import { StatusBadge } from "../common/badges";
@@ -30,7 +31,7 @@ export function ChatCardView({ card }: { card: ChatCard }) {
     case "link_portal":
       return <LinkPortalCard />;
     default:
-      return <InfoCard text={String(d.text ?? "")} />;
+      return <InfoCard text={String(d.text ?? "")} action={typeof d.action === "string" ? d.action : undefined} />;
   }
 }
 
@@ -277,12 +278,26 @@ function LinkPortalCard() {
   );
 }
 
-function InfoCard({ text }: { text: string }) {
+function InfoCard({ text, action }: { text: string; action?: string }) {
   const { t } = useTranslation();
   return (
     <CardShell icon={Info} title={t("cards.info.title")}>
       <p>{text}</p>
+      {action === "consent" && <ConsentLink />}
     </CardShell>
+  );
+}
+
+/** The assistant needs a consent first: open the consent section the message names (citizen profile or client page). */
+function ConsentLink() {
+  const { t } = useTranslation();
+  const { me } = useAuth();
+  const { clientId } = useCaseCtx();
+  const citizen = me?.role === "citizen";
+  return (
+    <ButtonLink size="sm" variant="primary" icon={ShieldCheck} to={citizen ? "/my/profile#consent" : `/csc/clients/${clientId}#consent`}>
+      {citizen ? t("citizen.consent.give") : t("chat.recordConsent")}
+    </ButtonLink>
   );
 }
 

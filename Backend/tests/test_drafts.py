@@ -89,6 +89,21 @@ async def test_tool_router_authority_and_cards(services):
     assert res["error"] == "unknown_scheme"
 
 
+async def test_missing_draft_consent_names_real_controls_and_offers_a_button(services):
+    """No portal_draft consent: the reply carries a consent action (the apps show a button to the consent section)
+    and the wording points at that button, so the model has no reason to invent an 'I Agree' button."""
+    pv = PolicyViolation("no_consent", "portal_draft consent has not been given")
+    for role, lang, needle in (("citizen", "en", "Tap the button below"), ("citizen", "ta", "கீழே உள்ள பொத்தானை"),
+                               ("csc_operator", "en", "Record consent")):
+        ctx = ToolContext(role=role, language=lang)
+        res = services.router._blocked(ctx, pv)
+        assert res["blocked"] and res["code"] == "no_consent" and needle in res["say"]
+        card = ctx.cards[-1]
+        assert card["type"] == "info" and card["data"]["action"] == "consent"
+        assert card["data"]["purpose"] == "portal_draft" and card["data"]["text"] == res["say"]
+        assert "I Agree" not in res["say"] and "Grant Consent" not in res["say"]
+
+
 async def test_tool_router_keeps_prototype_voice_tools(services):
     case = await services.repo.create_case()
     ctx = ToolContext(case_id=case.id, role="concierge", channel="voice")

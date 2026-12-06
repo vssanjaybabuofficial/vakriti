@@ -144,8 +144,13 @@ class ToolRouter:
         elif kind == "hold":
             text = t("hold", lang)
             card = {"type": "hold", "data": {"reason": text}}
+        elif pv.code == "no_consent":
+            staff = ctx.role in {"csc_operator", "district_officer", "platform_admin"}
+            text = t("need_consent_operator" if staff else "need_consent", lang)
+            # still an "info" card (contract), plus an action the apps turn into a button to the consent section
+            card = {"type": "info", "data": {"text": text, "action": "consent", "purpose": "portal_draft"}}
         else:
-            text = t("need_consent", lang) if pv.code == "no_consent" else t("blocked", lang, why=str(pv))
+            text = t("blocked", lang, why=str(pv))
             card = {"type": "info", "data": {"text": text}}
         ctx.cards.append(card)
         return {"blocked": True, "code": pv.code, "reason": str(pv), "say": text, "instruction_code": "blocked"}
